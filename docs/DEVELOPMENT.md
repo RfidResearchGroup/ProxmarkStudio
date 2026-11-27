@@ -48,7 +48,7 @@ bash scripts/setup-plugin.sh                                        # Linux/macO
 
 The plugin is not committed. `scripts/setup-plugin.*` pins the release URL and
 SHA-256, so the source tree stays small and reproducible. The current pin is
-`tauri-plugin-proxmark3` 0.2.6.
+`tauri-plugin-proxmark3` 0.2.8.
 
 ## Windows
 

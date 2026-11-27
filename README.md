@@ -121,7 +121,7 @@ itself so the statically linked client sees the same directory.
 
 ## Stack
 
-- **Shell**: Tauri 2.12 (Rust), `tauri-plugin-proxmark3` 0.2.6 (static libpm3)
+- **Shell**: Tauri 2.12 (Rust), `tauri-plugin-proxmark3` 0.2.8 (static libpm3)
 - **UI**: Vue 3.5, Pinia, Vue Router, Vite 6, TypeScript
 - **Terminal**: `@xterm/xterm` + `@xterm/addon-fit`
 - **Transport**: `tauri-plugin-blec` for BLE, serialport for USB/SPP discovery,

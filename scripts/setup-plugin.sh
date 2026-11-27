@@ -3,12 +3,12 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TEMP="$ROOT/_temp"
-VERSION="0.2.6"
+VERSION="0.2.8"
 ARCHIVE="$TEMP/tauri-plugin-proxmark3-$VERSION.crate"
 EXTRACT="$TEMP/plugin-crate"
 PLUGIN="$EXTRACT/tauri-plugin-proxmark3-$VERSION"
 URL="https://github.com/xianglin1998/tauri-plugin-proxmark3/releases/download/v$VERSION/tauri-plugin-proxmark3-$VERSION.crate"
-SHA256="a3be08adc28de91cea7c8bfad1564a46ff228f334e7289e9d1b810234e1e8e2d"
+SHA256="0046204f1239d06ba2e0b4b51bd31a3b9caf6cf6bcd853cf1e26abb161f41c43"
 
 mkdir -p "$TEMP" "$EXTRACT"
 
