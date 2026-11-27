@@ -1210,7 +1210,7 @@ onMounted(async () => {
 
 @media (max-width: 640px) {
   .settings-page {
-    padding-bottom: 92px;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
 
   .settings-col--side {
@@ -1298,4 +1298,11 @@ onMounted(async () => {
   }
 }
 
+
+@media (min-width: 641px) and (max-width: 860px) {
+  .settings-page {
+    padding-top: 24px;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+}
 </style>

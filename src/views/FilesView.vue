@@ -2068,7 +2068,7 @@ onUnmounted(() => {
 
 @media (max-width: 640px) {
   .files-page {
-    padding-bottom: 92px;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
 
   .head-actions .btn {
@@ -2165,6 +2165,13 @@ onUnmounted(() => {
 
   .modal__foot .move-target-note {
     display: none;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 860px) {
+  .files-page {
+    padding-top: 24px;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
 }
 </style>
