@@ -23,6 +23,12 @@ ULTIMATE, ICOPVX, Proxmark5 and other Proxmark variants.
   itself (`tcp:host:port`); no native TCP relay is involved.
 - **Device overview** with live hardware/client identification (`hw version`,
   `hw status`), transport, port and session details.
+- **Guided firmware flashing** on Windows, macOS and Linux: a button next to the
+  connection controls opens a dedicated flashing page. A selected USB serial
+  port can be flashed without opening a client session first. The app resolves
+  the firmware bundle for the embedded client commit, verifies its SHA-256,
+  extracts it locally and writes the selected board image over direct USB serial
+  with the same `pm3_flash` implementation used by the upstream client.
 - **Integrated terminal** powered by xterm.js, with command history, streaming
   output and the same command grammar as the `pm3` client.
 - **Workspace file manager**: browse the client's `~/.proxmark3` directory,
@@ -98,6 +104,29 @@ Auto-detection understands:
 
 The Proxmark5 BWM values are the defaults in Settings. Custom service and
 characteristic UUIDs can be entered there if auto-detection is not enough.
+
+## Firmware flashing
+
+The home page exposes a **Flash firmware** button next to **Connect** once a
+USB serial port is selected. It also appears next to **Disconnect** while a
+session is active. The button opens the dedicated flashing page, which resolves
+the `tauri-plugin-proxmark3` release for the exact Proxmark3 commit compiled
+into the embedded client, downloads
+`proxmark3-firmware-<commit>.zip`, verifies the published SHA-256, and caches the
+ELF images under the app data directory. The page recommends a board image when
+hardware details are available, lets the user override it, and flashes the fullimage (or
+the bootrom plus fullimage when explicitly requested) over the same serial port.
+
+Firmware/client compatibility is not judged for now. The flashing page is a
+manual action; the app does not prompt or change the session based on version
+comparisons. Because the selected serial port is passed directly to the page,
+an active client session is not required: flashing works after choosing a USB
+serial port in the device list. Flashing is intentionally limited to direct USB
+serial connections; BLE, SPP and TCP sessions are rejected because the
+bootloader protocol opens the serial port itself. On macOS the port list is
+normalised to the `/dev/tty.*` dial-in node used by the upstream client; the
+`/dev/cu.*` call-out node can be busy even when the dial-in node is free. Only
+the Windows, macOS and Linux builds include the native flasher.
 
 ## Client resources
 
