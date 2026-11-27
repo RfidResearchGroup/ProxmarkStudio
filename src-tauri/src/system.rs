@@ -166,6 +166,23 @@ pub async fn list_serial_ports() -> Result<Vec<SerialPortInfo>, String> {
         .map_err(|error| error.to_string())?
 }
 
+/// macOS exposes each USB CDC device twice: `/dev/cu.*` (call-out) and
+/// `/dev/tty.*` (dial-in). The upstream client uses the `IODialinDevice`
+/// (`/dev/tty.*`) and the call-out node can be busy even when the dial-in node
+/// is free, so normalise the list to the node the client expects.
+pub(crate) fn normalize_serial_port(path: &str) -> String {
+    #[cfg(target_os = "macos")]
+    {
+        if let Some(rest) = path.strip_prefix("/dev/cu.") {
+            let dialin = format!("/dev/tty.{rest}");
+            if std::path::Path::new(&dialin).exists() {
+                return dialin;
+            }
+        }
+    }
+    path.to_string()
+}
+
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn list_serial_ports_blocking() -> Result<Vec<SerialPortInfo>, String> {
     use serialport::SerialPortType;
@@ -187,7 +204,7 @@ fn list_serial_ports_blocking() -> Result<Vec<SerialPortInfo>, String> {
             SerialPortType::Unknown => ("unknown", None, None, None, None, None),
         };
         result.push(SerialPortInfo {
-            path: port.port_name,
+            path: normalize_serial_port(&port.port_name),
             kind: kind.to_string(),
             manufacturer,
             product,
@@ -197,6 +214,7 @@ fn list_serial_ports_blocking() -> Result<Vec<SerialPortInfo>, String> {
         });
     }
     result.sort_by(|a, b| a.path.cmp(&b.path));
+    result.dedup_by(|a, b| a.path == b.path);
     Ok(result)
 }
 

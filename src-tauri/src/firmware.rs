@@ -890,6 +890,7 @@ pub async fn flash_firmware(
     }
 
     let unlock = unlock_bootloader.unwrap_or(false);
+    let port = crate::system::normalize_serial_port(&port);
     // The bundle was resolved from the release that matches the embedded
     // client commit, but the upstream ELF check compares a 9-character source
     // hash computed from the ARM sources.  Those sources are not part of the
