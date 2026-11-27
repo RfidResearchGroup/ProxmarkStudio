@@ -1,6 +1,8 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import { useSettingsStore } from '@/stores/settings'
+import { useFirmwareStore } from '@/stores/firmware'
+import { useToastStore } from '@/stores/toast'
 import type { TranslationKey } from '@/i18n/en'
 
 export const router = createRouter({
@@ -31,6 +33,12 @@ export const router = createRouter({
       meta: { title: 'nav.terminal' },
     },
     {
+      path: '/flash',
+      name: 'flash',
+      component: () => import('@/views/FlashView.vue'),
+      meta: { title: 'flash.title' },
+    },
+    {
       path: '/:pathMatch(.*)*',
       redirect: '/',
     },
@@ -38,6 +46,16 @@ export const router = createRouter({
   scrollBehavior() {
     return { top: 0 }
   },
+})
+
+router.beforeEach((to) => {
+  if (to.name === 'flash') return true
+  const firmware = useFirmwareStore()
+  if (!firmware.flashing) return true
+  const settings = useSettingsStore()
+  const toast = useToastStore()
+  toast.warning(settings.t('flash.flashInProgress'), settings.t('flash.flashInProgressBody'))
+  return false
 })
 
 router.afterEach((to) => {
@@ -50,6 +68,7 @@ const viewPreloaders = [
   () => import('@/views/FilesView.vue'),
   () => import('@/views/SettingsView.vue'),
   () => import('@/views/TerminalView.vue'),
+  () => import('@/views/FlashView.vue'),
 ]
 
 let viewsPreloaded = false

@@ -134,6 +134,61 @@ export interface InstallResult {
   release: ReleaseInfo
 }
 
+
+export interface FirmwareImage {
+  file: string
+  name: string
+  platform: string
+  extras: string
+  sizeKb?: number | null
+}
+
+export interface FirmwareStatus {
+  installed: boolean
+  valid: boolean
+  path: string
+  expectedCommit: string
+  commit?: string | null
+  version?: string | null
+  installedAt?: number | null
+  bootrom?: string | null
+  images: FirmwareImage[]
+}
+
+export interface FirmwareReleaseInfo {
+  tag: string
+  releaseName: string
+  htmlUrl: string
+  publishedAt: string
+  manifestUrl: string
+  assetName: string
+  assetSize: number
+  checksum?: string | null
+  downloadUrl: string
+  clientVersion: string
+  commit: string
+  bootrom?: string | null
+  images: FirmwareImage[]
+}
+
+export interface FirmwareInstallResult {
+  status: FirmwareStatus
+  release: FirmwareReleaseInfo
+}
+
+export interface FirmwareProgress {
+  stage: 'fetching' | 'downloading' | 'verifying' | 'extracting' | 'done'
+  downloaded: number
+  total: number
+  message?: string
+}
+
+export interface FlashResult {
+  status: number
+  output: string
+  durationMs: number
+}
+
 export interface BridgeInfo {
   port: number
 }
@@ -348,4 +403,34 @@ export async function openExternal(url: string): Promise<void> {
   }
   const { openUrl } = await import('@tauri-apps/plugin-opener')
   await openUrl(url)
+}
+
+export async function checkFirmware(): Promise<FirmwareStatus> {
+  if (!isTauri) throw new Error('Firmware flashing requires the Proxmark Studio desktop app.')
+  return invoke<FirmwareStatus>('check_firmware')
+}
+
+export async function getFirmwareRelease(): Promise<FirmwareReleaseInfo | null> {
+  if (!isTauri) throw new Error('Firmware flashing requires the Proxmark Studio desktop app.')
+  return invoke<FirmwareReleaseInfo | null>('get_firmware_release')
+}
+
+export async function downloadFirmware(): Promise<FirmwareInstallResult> {
+  if (!isTauri) throw new Error('Firmware flashing requires the Proxmark Studio desktop app.')
+  return invoke<FirmwareInstallResult>('download_firmware')
+}
+
+export async function flashFirmware(
+  port: string,
+  images: string[],
+  unlockBootloader: boolean,
+  force = false,
+): Promise<FlashResult> {
+  if (!isTauri) throw new Error('Firmware flashing requires the Proxmark Studio desktop app.')
+  return invoke<FlashResult>('flash_firmware', {
+    port,
+    images,
+    unlockBootloader,
+    force,
+  })
 }

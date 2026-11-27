@@ -14,6 +14,7 @@ const platform = usePlatformStore()
 const pageName = () => {
   if (route.name === 'files') return settings.t('nav.files')
   if (route.name === 'settings') return settings.t('nav.settings')
+  if (route.name === 'flash') return settings.t('flash.title')
   return settings.t('nav.home')
 }
 

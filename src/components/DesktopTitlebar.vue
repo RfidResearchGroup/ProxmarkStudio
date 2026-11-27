@@ -16,6 +16,7 @@ const pageName = computed(() => {
   if (route.name === 'terminal') return settings.t('nav.terminal')
   if (route.name === 'files') return settings.t('nav.files')
   if (route.name === 'settings') return settings.t('nav.settings')
+  if (route.name === 'flash') return settings.t('flash.title')
   return settings.t('nav.home')
 })
 

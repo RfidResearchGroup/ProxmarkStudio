@@ -304,7 +304,7 @@ export const useConnectionStore = defineStore('connection', () => {
     }
   }
 
-  async function connectUsb(port: string) {
+  async function connectUsb(port: string, notifyError = true) {
     lastSerial.value = port
     lastBleDevice.value = null
     lastTcp.value = null
@@ -317,11 +317,11 @@ export const useConnectionStore = defineStore('connection', () => {
         lastError.value = ''
         androidTransport = await openAndroidTransport('usb', port, () => { void handleDeviceLost() })
         const info = await openSession(`tcp:127.0.0.1:${androidTransport.port}`, 'usb', port)
-        toast.success(settings.t('home.connectedToast', { port }))
+        if (notifyError) toast.success(settings.t('home.connectedToast', { port }))
         return info
       }
       const info = await openSession(port, 'usb')
-      toast.success(settings.t('home.connectedToast', { port }))
+      if (notifyError) toast.success(settings.t('home.connectedToast', { port }))
       return info
     } catch (error) {
       if (androidTransport) {
@@ -333,7 +333,7 @@ export const useConnectionStore = defineStore('connection', () => {
       lastError.value = errorMessage(error)
       transport.value = 'usb'
       portLabel.value = port
-      toast.error(settings.t('home.connectionFailed'), errorMessage(error))
+      if (notifyError) toast.error(settings.t('home.connectionFailed'), errorMessage(error))
       throw error
     }
   }
@@ -473,7 +473,7 @@ export const useConnectionStore = defineStore('connection', () => {
     }
   }
 
-  async function disconnect() {
+  async function disconnect(silent = false) {
     if (disconnecting.value) return
     const wasConnected = Boolean(session.value?.open)
     const bleBridge = bridge
@@ -490,7 +490,7 @@ export const useConnectionStore = defineStore('connection', () => {
       if (transport) await transport.close().catch(() => {})
       resetSession()
       disconnecting.value = false
-      if (wasConnected) toast.info(settings.t('home.disconnectedToast'))
+      if (wasConnected && !silent) toast.info(settings.t('home.disconnectedToast'))
     }
   }
 

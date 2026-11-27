@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { isTauri } from './backend'
 import { mockSetConnected } from './mockBackend'
+import { stripAnsi } from '@/utils/ansi'
 
 export interface SessionInfo {
   open: boolean
@@ -25,13 +26,6 @@ export const MOCK_CLIENT_VERSION = 'Iceman/HEAD/v4.23346-227-gd596fe6b0'
 let mockSession: SessionInfo = { open: false, offline: false, port: '', version: MOCK_CLIENT_VERSION }
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
-function stripAnsi(value: string) {
-  return value
-    .replace(/\x1b\][^\x07]*(?:\x07|\x1b\\)/g, '')
-    .replace(/\x1b\[[0-9;?]*[@-~]/g, '')
-    .replace(/\r(?!\n)/g, '\n')
-}
 
 function mockOutput(command: string): string {
   const normalized = command.trim()

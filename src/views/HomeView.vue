@@ -21,6 +21,7 @@ import {
   Usb,
   Wifi,
   X,
+  Zap,
 } from 'lucide-vue-next'
 import DeviceVisual from '@/components/DeviceVisual.vue'
 import Modal from '@/components/Modal.vue'
@@ -178,6 +179,10 @@ const unifiedDevices = computed<UnifiedDevice[]>(() => {
 
 const selectedDevice = computed(
   () => unifiedDevices.value.find((device) => device.id === selectedId.value) ?? null,
+)
+
+const selectedUsbPort = computed(() =>
+  selectedDevice.value?.kind === 'usb' ? selectedDevice.value.port?.path ?? '' : '',
 )
 
 function kindLabel(kind: DeviceKind): string {
@@ -381,6 +386,11 @@ function openTerminal() {
     return
   }
   void router.push('/terminal')
+}
+
+function openFlashPage(port?: string) {
+  const target = port?.trim()
+  void router.push(target ? { name: 'flash', query: { port: target } } : { name: 'flash' })
 }
 
 async function scanDevices() {
@@ -715,12 +725,23 @@ onUnmounted(() => {
                 <ShieldCheck :size="14" />
                 {{ settings.t('home.heroConnectBody') }}
               </span>
-              <button class="btn btn--primary" :disabled="connectDisabled" @click="connect">
-                <span v-if="connecting" class="spinner spinner--sm" />
-                <PlugZap v-else :size="16" />
-                {{ connecting ? settings.t('common.connecting') : connectLabel }}
-                <ArrowRight v-if="!connecting" :size="15" />
-              </button>
+              <div class="connect-panel__actions">
+                <button
+                  v-if="selectedUsbPort"
+                  class="btn btn--outline"
+                  :disabled="connecting || disconnecting"
+                  @click="openFlashPage(selectedUsbPort)"
+                >
+                  <Zap :size="15" />
+                  {{ settings.t('home.flashFirmware') }}
+                </button>
+                <button class="btn btn--primary" :disabled="connectDisabled" @click="connect">
+                  <span v-if="connecting" class="spinner spinner--sm" />
+                  <PlugZap v-else :size="16" />
+                  {{ connecting ? settings.t('common.connecting') : connectLabel }}
+                  <ArrowRight v-if="!connecting" :size="15" />
+                </button>
+              </div>
             </footer>
 
             <div v-if="connecting" class="connect-loading">
@@ -748,6 +769,10 @@ onUnmounted(() => {
               </span>
             </div>
             <div class="connected-strip__actions">
+              <button class="btn btn--outline" @click="openFlashPage()">
+                <Zap :size="15" />
+                {{ settings.t('home.flashFirmware') }}
+              </button>
               <button class="btn btn--outline" :disabled="disconnecting" @click="disconnect">
                 <span v-if="disconnecting" class="spinner spinner--sm" />
                 <Unplug v-else :size="15" />
@@ -1681,6 +1706,15 @@ onUnmounted(() => {
   opacity: 0.7;
 }
 
+.connect-panel__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: none;
+}
+
 .unsupported {
   display: flex;
   align-items: flex-start;
@@ -2378,6 +2412,11 @@ onUnmounted(() => {
     width: 100%;
   }
 
+  .connect-panel__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .connected-strip {
     flex-direction: column;
     align-items: stretch;
@@ -2387,6 +2426,10 @@ onUnmounted(() => {
   .connected-strip__actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+
+  .connected-strip__actions .btn:first-child {
+    grid-column: 1 / -1;
   }
 
   .connected-strip__actions .btn {
