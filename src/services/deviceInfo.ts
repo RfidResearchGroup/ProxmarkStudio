@@ -80,6 +80,11 @@ export function parseDeviceInfo(versionOutput: string, statusOutput: string): De
       continue
     }
 
+    if (section === 'client' && !info.client) {
+      const clientVersion = line.match(/(?:Iceman\/[A-Z]+\/)?v\d+\.\d+[^\s]*/i)
+      if (clientVersion) info.client = clientVersion[0]
+    }
+
     if (!info.target) {
       const target = line.match(/\b(PM3\s?(?:RDV4|GENERIC|ULTIMATE|ICOPYX|PM5(?:_BWM)?|PROXSPACE)[A-Z0-9_ -]*)/i)
       if (target) info.target = target[1].trim()
@@ -93,6 +98,14 @@ export function parseDeviceInfo(versionOutput: string, statusOutput: string): De
   const pm3Model = info.raw.match(/\bPM3\s+(RDV4|GENERIC|ULTIMATE|ICOPYX|PM5(?:_BWM)?)\b/i)
   if (!info.target && pm3Model) info.target = `PM3 ${pm3Model[1].toUpperCase()}`
   if (!info.hardware && pm3Model) info.hardware = `Proxmark3 ${pm3Model[1].toUpperCase()}`
+
+  // A model line can land in `firmware` if the output layout changes.  Keep
+  // only values that actually look like a firmware version, otherwise recover
+  // the OS/firmware line from the raw output.
+  if (!/\d/.test(info.firmware)) {
+    const osVersion = info.raw.match(/(?:OS\.{3,}|firmware)\s*[:.]*\s*(v?\d+\.\d+[^\s]*)/i)
+    info.firmware = osVersion ? osVersion[1] : ''
+  }
 
   return info
 }
