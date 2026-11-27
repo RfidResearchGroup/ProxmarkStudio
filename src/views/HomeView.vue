@@ -2079,6 +2079,28 @@ onUnmounted(() => {
   color: var(--faint);
 }
 
+/* Tablet portrait: keep the connection panel near the top instead of
+   repeating the hero heading between the page title and the device list. */
+@media (min-width: 641px) and (max-width: 860px) {
+  .home {
+    padding-top: 24px;
+  }
+
+  .home > .page-head {
+    margin-bottom: 20px;
+  }
+
+  .hero:not(.hero--connected) {
+    padding: 18px 20px;
+  }
+
+  .hero:not(.hero--connected) .hero__status,
+  .hero:not(.hero--connected) .hero__title,
+  .hero:not(.hero--connected) .hero__body {
+    display: none;
+  }
+}
+
 @media (max-width: 1100px) {
   .hero {
     grid-template-columns: minmax(0, 1fr) minmax(260px, 0.65fr);

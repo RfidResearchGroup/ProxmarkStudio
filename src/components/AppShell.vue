@@ -24,10 +24,11 @@ onUnmounted(() => {
 })
 
 const isTerminal = computed(() => route.name === 'terminal')
+const isHome = computed(() => route.name === 'home')
 </script>
 
 <template>
-  <div class="shell" :class="{ 'shell--mobile': isMobile, 'shell--terminal': isTerminal }">
+  <div class="shell" :class="{ 'shell--mobile': isMobile, 'shell--terminal': isTerminal, 'shell--home': isHome }">
     <Sidebar v-if="!isMobile && !isTerminal" />
     <div class="shell__main">
       <MobileHeader v-if="isMobile && !isTerminal" />
@@ -84,6 +85,24 @@ const isTerminal = computed(() => route.name === 'terminal')
 
   .shell--mobile.shell--terminal .shell__content {
     padding-top: 0;
+  }
+
+  /*
+   * The Home page fills the space between the fixed header and tab bar.
+   * Its desktop height (100dvh - 38px) assumes no mobile chrome, which made
+   * the page overflow and pushed/clipped the connect area in iPad portrait.
+   */
+  .shell--mobile.shell--home .shell__content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+  }
+
+  .shell--mobile.shell--home .home {
+    flex: 1;
+    height: auto;
+    min-height: 0;
   }
 }
 </style>
