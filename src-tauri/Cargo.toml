@@ -18,7 +18,9 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
-tauri-plugin-share = "2.0.5"
+# Local patch: 2.0.5 presents UIActivityViewController without a popover
+# sourceView/sourceRect, which aborts on iPad.
+tauri-plugin-share = { path = "../plugins/tauri-plugin-share" }
 tauri-plugin-blec = "0.18.0"
 tauri-plugin-proxmark3 = { path = "../_temp/plugin-crate/tauri-plugin-proxmark3-0.2.6" }
 tauri-plugin-transport = { path = "../plugins/tauri-plugin-transport" }
