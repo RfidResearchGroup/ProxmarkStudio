@@ -5,9 +5,9 @@ A cross-platform workbench for **Proxmark3 and Proxmark5** hardware, built with
 
 Proxmark Studio wraps the embedded Proxmark client from
 [`tauri-plugin-proxmark3`](https://github.com/xianglin1998/tauri-plugin-proxmark3)
-in a focused desktop/mobile interface: connect over USB serial, Bluetooth LE or
-Bluetooth SPP, inspect the device, browse its working directory and run client
-commands in an xterm.js terminal.
+in a focused desktop/mobile interface: connect over USB serial, Bluetooth LE,
+Bluetooth SPP or a direct Wi-Fi/TCP endpoint, inspect the device, browse its
+working directory and run client commands in an xterm.js terminal.
 
 The UI is model-neutral. Device names, targets and transports are read from the
 connected client at runtime, so the same build works with RDV4, GENERIC,
@@ -17,9 +17,10 @@ ULTIMATE, ICOPVX, Proxmark5 and other Proxmark variants.
 
 ## Features
 
-- **Connect** over USB serial, Bluetooth LE or Bluetooth SPP where the platform
-  and client support it. Unsupported transports are shown as unavailable rather
-  than failing silently.
+- **Connect** over USB serial, Bluetooth LE, Bluetooth SPP or Wi-Fi/TCP where the
+  platform and client support it. Unsupported transports are shown as unavailable
+  rather than failing silently. TCP endpoints are opened by the embedded client
+  itself (`tcp:host:port`); no native TCP relay is involved.
 - **Device overview** with live hardware/client identification (`hw version`,
   `hw status`), transport, port and session details.
 - **Integrated terminal** powered by xterm.js, with command history, streaming
@@ -47,6 +48,7 @@ ULTIMATE, ICOPVX, Proxmark5 and other Proxmark variants.
 | USB serial | Yes | Yes | Yes | Yes (CDC-ACM) | Unsupported by iOS |
 | Bluetooth LE | Yes | Yes | Yes | Yes | Yes |
 | Bluetooth SPP | Yes (paired COM) | Yes (paired serial) | Yes (paired rfcomm) | Yes (paired device) | Unsupported by iOS |
+| Wi-Fi / TCP | Yes | Yes | Yes | Yes | Yes |
 | Share sheet | Reveal in Explorer | Reveal in Finder | Open folder | Yes | Yes |
 | HTTP file manager | Yes | Yes | Yes | Yes | Yes |
 | Frameless desktop chrome | Yes | Yes | Yes | n/a | n/a |
