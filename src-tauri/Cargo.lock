@@ -3091,6 +3091,7 @@ name = "proxmark-studio"
 version = "0.0.1-local"
 dependencies = [
  "base64 0.22.1",
+ "cc",
  "get_if_addrs",
  "hex",
  "reqwest 0.12.28",

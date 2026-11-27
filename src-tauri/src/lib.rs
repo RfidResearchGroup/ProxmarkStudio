@@ -1,5 +1,6 @@
 mod bridge;
 mod files;
+mod firmware;
 mod http_server;
 mod resources;
 mod state;
@@ -76,6 +77,10 @@ pub fn run() {
             resources::get_release_info,
             resources::install_resources,
             resources::resources_folder,
+            firmware::check_firmware,
+            firmware::get_firmware_release,
+            firmware::download_firmware,
+            firmware::flash_firmware,
             bridge::ble_bridge_start,
             bridge::ble_bridge_write,
             bridge::ble_bridge_stop,

@@ -317,7 +317,7 @@ fn proxy_url() -> Option<String> {
     None
 }
 
-fn http_client() -> Result<Client, String> {
+pub(crate) fn http_client() -> Result<Client, String> {
     let mut builder = Client::builder()
         .user_agent(USER_AGENT_VALUE)
         .connect_timeout(Duration::from_secs(20))
@@ -331,7 +331,7 @@ fn http_client() -> Result<Client, String> {
         .map_err(|error| format!("Could not create the HTTP client: {error}"))
 }
 
-fn fetch_json<T: for<'de> Deserialize<'de>>(client: &Client, url: &str) -> Result<T, String> {
+pub(crate) fn fetch_json<T: for<'de> Deserialize<'de>>(client: &Client, url: &str) -> Result<T, String> {
     let response = client
         .get(url)
         .header(ACCEPT, "application/vnd.github+json")
