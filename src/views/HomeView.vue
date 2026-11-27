@@ -19,6 +19,7 @@ import {
   Terminal,
   Unplug,
   Usb,
+  Wifi,
   X,
 } from 'lucide-vue-next'
 import DeviceVisual from '@/components/DeviceVisual.vue'
@@ -37,6 +38,7 @@ import {
   type BleUartConfig,
 } from '@/services/ble'
 import { errorMessage, formatDuration } from '@/utils/format'
+import { formatTcpEndpoint, parseTcpEndpointInput } from '@/utils/tcp'
 import { APP_DOCUMENTATION } from '@/config/links'
 
 type DeviceKind = 'usb' | 'spp' | 'ble'
@@ -79,6 +81,14 @@ const uart = reactive({
   write: settings.bleRx,
   notify: settings.bleTx,
 })
+
+const tcpModalOpen = ref(false)
+const tcpConnecting = ref(false)
+const tcp = reactive({
+  host: settings.tcpHost,
+  port: String(settings.tcpPort),
+})
+const tcpRemember = ref(settings.tcpRemember)
 
 let scanTimer: number | null = null
 let clockTimer: number | null = null
@@ -180,6 +190,20 @@ const isConnected = computed(() => connection.isConnected)
 const connecting = computed(() => connection.status === 'connecting' && !connection.isConnected)
 const disconnecting = computed(() => connection.disconnecting)
 
+const tcpEndpoint = computed(() => parseTcpEndpointInput(tcp.host, tcp.port))
+const tcpValid = computed(() => tcpEndpoint.value !== null)
+const tcpSummary = computed(() => (tcpEndpoint.value ? formatTcpEndpoint(tcpEndpoint.value) : ''))
+const tcpValidationMessage = computed(() => {
+  if (!tcp.host.trim()) return ''
+  return tcpEndpoint.value ? '' : settings.t('home.tcpInvalid')
+})
+const tcpModalError = computed(() =>
+  connection.transport === 'tcp' ? connection.lastError : '',
+)
+const tcpConnectDisabled = computed(
+  () => !tcpValid.value || connecting.value || disconnecting.value,
+)
+
 const heroTitle = computed(() => {
   if (isConnected.value) return settings.t('home.heroConnectedTitle')
   if (connection.status === 'error') return settings.t('home.statusError')
@@ -220,7 +244,19 @@ const connectLabel = computed(() => {
   return settings.t('home.connect')
 })
 
-const connectingTarget = computed(() => selectedDevice.value?.name || '')
+const connectingTarget = computed(() => {
+  if (tcpConnecting.value || connection.transport === 'tcp') {
+    return connection.portLabel || tcpSummary.value
+  }
+  return selectedDevice.value?.name || connection.portLabel || tcpSummary.value
+})
+const connectingHint = computed(() => {
+  if (tcpConnecting.value || connection.transport === 'tcp') {
+    return settings.t('home.connectingTcpHint')
+  }
+  if (selectedDevice.value?.kind === 'spp') return settings.t('home.connectingSppHint')
+  return settings.t('home.connectingHint')
+})
 
 const deviceRows = computed(() => {
   const device = connection.device
@@ -302,6 +338,36 @@ async function connect() {
     }
   } catch {
     /* the store reports a toast and keeps lastError */
+  }
+}
+
+async function connectTcp() {
+  const endpoint = tcpEndpoint.value
+  if (!endpoint || tcpConnectDisabled.value) return
+  // Normalise what the user typed (for example a pasted `tcp:host:port`).
+  tcp.host = endpoint.host
+  tcp.port = String(endpoint.port)
+  connection.clearError()
+  tcpConnecting.value = true
+  let connected = false
+  try {
+    await connection.connectTcp(endpoint.host, endpoint.port)
+    settings.setTcpEndpoint(endpoint.host, endpoint.port, tcpRemember.value)
+    connected = true
+  } catch {
+    /* the store reports a toast and keeps lastError */
+  } finally {
+    tcpConnecting.value = false
+    if (connected) tcpModalOpen.value = false
+  }
+}
+
+function toggleTcpRemember() {
+  tcpRemember.value = !tcpRemember.value
+  settings.setTcpRemember(tcpRemember.value)
+  const endpoint = tcpEndpoint.value
+  if (tcpRemember.value && endpoint) {
+    settings.setTcpEndpoint(endpoint.host, endpoint.port, true)
   }
 }
 
@@ -592,6 +658,17 @@ onUnmounted(() => {
               </div>
             </div>
 
+            <div class="tcp-card">
+              <button class="advanced__toggle tcp-card__toggle" type="button" @click="tcpModalOpen = true">
+                <Wifi :size="14" />
+                <span>{{ settings.t('home.tcpTitle') }}</span>
+                <span class="tcp-card__summary mono">
+                  {{ tcpSummary || settings.t('home.tcpNotConfigured') }}
+                </span>
+                <SlidersHorizontal :size="14" class="tcp-card__edit" />
+              </button>
+            </div>
+
             <div v-if="capabilities.ble" class="advanced">
               <button class="advanced__toggle" @click="advancedOpen = !advancedOpen">
                 <SlidersHorizontal :size="14" />
@@ -650,13 +727,7 @@ onUnmounted(() => {
               <div class="connect-loading__card">
                 <span class="spinner" />
                 <strong>{{ settings.t('home.connectingTitle') }}</strong>
-                <p>
-                  {{
-                    selectedDevice?.kind === 'spp'
-                      ? settings.t('home.connectingSppHint')
-                      : settings.t('home.connectingHint')
-                  }}
-                </p>
+                <p>{{ connectingHint }}</p>
                 <span class="connect-loading__target mono">{{ connectingTarget }}</span>
               </div>
             </div>
@@ -762,6 +833,67 @@ onUnmounted(() => {
         </Modal>
       </div>
     </section>
+
+    <Modal
+      :open="tcpModalOpen"
+      :title="settings.t('home.tcpTitle')"
+      :subtitle="settings.t('home.tcpHint')"
+      @close="tcpModalOpen = false"
+    >
+      <div class="tcp-form">
+        <div class="tcp-form__grid">
+          <label class="field">
+            <span class="field-label">{{ settings.t('home.tcpHost') }}</span>
+            <input
+              v-model="tcp.host"
+              class="input input--mono"
+              type="text"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="Proxmark5.local"
+              @keyup.enter="connectTcp"
+            />
+          </label>
+          <label class="field">
+            <span class="field-label">{{ settings.t('home.tcpPort') }}</span>
+            <input
+              v-model="tcp.port"
+              class="input input--mono"
+              type="text"
+              inputmode="numeric"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="18888"
+              @keyup.enter="connectTcp"
+            />
+          </label>
+        </div>
+        <p v-if="tcpValidationMessage" class="tcp-form__error">{{ tcpValidationMessage }}</p>
+        <p v-else-if="tcpModalError" class="tcp-form__error">{{ tcpModalError }}</p>
+        <p v-else class="tcp-form__note">{{ settings.t('home.tcpNote') }}</p>
+        <div class="tcp-form__remember">
+          <button
+            class="switch"
+            :class="{ 'switch--on': tcpRemember }"
+            role="switch"
+            :aria-checked="tcpRemember"
+            :aria-label="settings.t('home.tcpRemember')"
+            @click="toggleTcpRemember"
+          />
+          <span>{{ settings.t('home.tcpRemember') }}</span>
+        </div>
+      </div>
+      <template #foot>
+        <button class="btn btn--ghost" @click="tcpModalOpen = false">
+          {{ settings.t('common.cancel') }}
+        </button>
+        <button class="btn btn--primary" :disabled="tcpConnectDisabled" @click="connectTcp">
+          <span v-if="tcpConnecting" class="spinner spinner--sm" />
+          <Wifi v-else :size="14" />
+          {{ tcpConnecting ? settings.t('home.tcpConnecting') : settings.t('home.tcpConnect') }}
+        </button>
+      </template>
+    </Modal>
   </div>
 </template>
 
@@ -1428,6 +1560,65 @@ onUnmounted(() => {
   margin-top: 9px;
   font-size: 11px;
   color: var(--faint);
+}
+
+.tcp-card {
+  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.tcp-card__toggle {
+  border: 0;
+}
+
+.tcp-card__summary {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.tcp-card__edit {
+  flex: none;
+  color: var(--faint);
+}
+
+.tcp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tcp-form__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px;
+  gap: 10px;
+}
+
+.tcp-form__note,
+.tcp-form__error {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.tcp-form__note {
+  color: var(--muted);
+}
+
+.tcp-form__error {
+  color: var(--danger);
+}
+
+.tcp-form__remember {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .spp-mac {
@@ -2350,6 +2541,10 @@ onUnmounted(() => {
 @media (max-width: 640px) {
   .home .head-actions {
     display: none;
+  }
+
+  .tcp-form__grid {
+    grid-template-columns: minmax(0, 1fr) 92px;
   }
 }
 

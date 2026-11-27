@@ -18,6 +18,12 @@ import {
 } from '@/services/ble'
 import { parseDeviceInfo, hasDeviceDetails as deviceHasDetails, type DeviceInfo } from '@/services/deviceInfo'
 import { errorMessage } from '@/utils/format'
+import {
+  buildTcpEndpoint,
+  formatTcpEndpoint,
+  parseTcpEndpointString,
+  type TcpEndpoint,
+} from '@/utils/tcp'
 import type { TranslationKey } from '@/i18n/en'
 
 export type ConnectionStatus = 'idle' | 'connecting' | 'connected' | 'error'
@@ -58,11 +64,13 @@ export const useConnectionStore = defineStore('connection', () => {
   const bridgePort = ref<number | null>(null)
   const lastBleDevice = ref<BleDeviceInfo | null>(null)
   const lastSerial = ref('')
+  const lastTcp = ref<TcpEndpoint | null>(null)
   const initialised = ref(false)
 
   let bridge: BleBridge | null = null
   let androidTransport: AndroidTransport | null = null
   let bleDisconnectInFlight = false
+  let tcpDisconnectInFlight = false
   let deviceWatchTimer: number | null = null
   let deviceCheckBusy = false
 
@@ -196,7 +204,17 @@ export const useConnectionStore = defineStore('connection', () => {
     try {
       const info = await pm3.status()
       if (info.open && !info.offline) {
-        applySession(info, info.port.startsWith('tcp:127.0.0.1') ? 'ble' : 'usb', info.port)
+        const loopback = /^tcp:(127\.0\.0\.1|localhost|\[::1\]):/i.test(info.port)
+        const detected: Transport = loopback ? 'ble' : info.port.startsWith('tcp:') ? 'tcp' : 'usb'
+        let label = info.port
+        if (detected === 'tcp') {
+          const endpoint = parseTcpEndpointString(info.port)
+          if (endpoint) {
+            lastTcp.value = endpoint
+            label = formatTcpEndpoint(endpoint)
+          }
+        }
+        applySession(info, detected, label)
         void probeDevice()
       }
     } catch {
@@ -213,6 +231,7 @@ export const useConnectionStore = defineStore('connection', () => {
         // The client closed the session underneath us (for example after the
         // cable was pulled while a command was running).
         if (transport.value === 'ble') await handleBleDisconnect()
+        else if (transport.value === 'tcp') await handleTcpDisconnect()
         else await handleDeviceLost()
       }
       return info
@@ -260,6 +279,8 @@ export const useConnectionStore = defineStore('connection', () => {
     if (isConnected.value) await disconnect()
     status.value = 'connecting'
     lastError.value = ''
+    transport.value = chosenTransport
+    portLabel.value = label ?? port
     try {
       const info = await withTimeout(pm3.connect(port), 45000, 'Connection timed out')
       if (!info.open || info.offline) {
@@ -286,6 +307,7 @@ export const useConnectionStore = defineStore('connection', () => {
   async function connectUsb(port: string) {
     lastSerial.value = port
     lastBleDevice.value = null
+    lastTcp.value = null
     try {
       if (isAndroid) {
         if (isConnected.value) await disconnect()
@@ -319,6 +341,7 @@ export const useConnectionStore = defineStore('connection', () => {
   async function connectSpp(port: string) {
     lastSerial.value = port
     lastBleDevice.value = null
+    lastTcp.value = null
     try {
       if (isAndroid) {
         if (isConnected.value) await disconnect()
@@ -349,6 +372,22 @@ export const useConnectionStore = defineStore('connection', () => {
     }
   }
 
+  async function connectTcp(host: string, port: number) {
+    const endpoint: TcpEndpoint = { host, port }
+    const label = formatTcpEndpoint(endpoint)
+    lastBleDevice.value = null
+    lastSerial.value = ''
+    lastTcp.value = endpoint
+    try {
+      const info = await openSession(buildTcpEndpoint(endpoint), 'tcp', label)
+      toast.success(settings.t('home.tcpConnectedToast', { endpoint: label }))
+      return info
+    } catch (error) {
+      toast.error(settings.t('home.connectionFailed'), errorMessage(error))
+      throw error
+    }
+  }
+
   async function connectBle(bleDevice: BleDeviceInfo, config?: BleUartConfig) {
     if (isConnected.value) await disconnect()
     status.value = 'connecting'
@@ -357,6 +396,7 @@ export const useConnectionStore = defineStore('connection', () => {
     lastError.value = ''
     lastBleDevice.value = bleDevice
     lastSerial.value = ''
+    lastTcp.value = null
 
     try {
       bridge = await openBleBridge(bleDevice, {
@@ -413,6 +453,26 @@ export const useConnectionStore = defineStore('connection', () => {
     }
   }
 
+  async function handleTcpDisconnect() {
+    if (transport.value !== 'tcp' || tcpDisconnectInFlight) return
+    tcpDisconnectInFlight = true
+    try {
+      lastError.value = settings.t('home.tcpLinkLost')
+      status.value = 'error'
+      session.value = null
+      device.value = null
+      connectedAt.value = null
+      toast.error(settings.t('home.deviceLostToast'), settings.t('home.tcpLinkLostBody'))
+      try {
+        await pm3.disconnect()
+      } catch {
+        /* ignore */
+      }
+    } finally {
+      tcpDisconnectInFlight = false
+    }
+  }
+
   async function disconnect() {
     if (disconnecting.value) return
     const wasConnected = Boolean(session.value?.open)
@@ -436,6 +496,7 @@ export const useConnectionStore = defineStore('connection', () => {
 
   async function reconnect() {
     if (lastBleDevice.value) return connectBle(lastBleDevice.value)
+    if (lastTcp.value) return connectTcp(lastTcp.value.host, lastTcp.value.port)
     if (lastSerial.value) {
       return transport.value === 'spp' ? connectSpp(lastSerial.value) : connectUsb(lastSerial.value)
     }
@@ -478,6 +539,7 @@ export const useConnectionStore = defineStore('connection', () => {
     connectUsb,
     connectSpp,
     connectBle,
+    connectTcp,
     disconnect,
     reconnect,
     clearError,

@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { en, type TranslationKey } from '@/i18n/en'
 import { zh } from '@/i18n/zh'
+import { DEFAULT_TCP_PORT } from '@/utils/tcp'
 
 export type ThemeName = 'abyss' | 'midnight' | 'carbon' | 'nebula'
 export type LocalePreference = 'system' | 'en' | 'zh'
@@ -14,6 +15,7 @@ const LEGACY_THEME_KEY = 'pm3-studio.theme'
 const LOCALE_KEY = 'pm3-studio.locale'
 const CONN_KEY = 'pm3-studio.connection'
 const BLE_KEY = 'pm3-studio.ble'
+const TCP_KEY = 'pm3-studio.tcp'
 
 function detectSystemLocale(): SupportedLocale {
   if (typeof navigator === 'undefined') return 'en'
@@ -42,6 +44,14 @@ function writeStorage(key: string, value: string) {
   }
 }
 
+function removeStorage(key: string) {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    /* localStorage can be unavailable in private webviews */
+  }
+}
+
 // Proxmark5 BWM ESP32 uses one bidirectional SPP characteristic.
 // See RfidResearchGroup/Proxmark5_BWM_esp32 DEV.md, section 5.2.
 export const PM5_BLE_SERVICE = '0000AE86-0000-1000-8000-00805F9B34FB'
@@ -62,6 +72,9 @@ export const useSettingsStore = defineStore('settings', () => {
   const bleService = ref(DEFAULT_BLE_SERVICE)
   const bleRx = ref(DEFAULT_BLE_RX)
   const bleTx = ref(DEFAULT_BLE_TX)
+  const tcpHost = ref('')
+  const tcpPort = ref(DEFAULT_TCP_PORT)
+  const tcpRemember = ref(true)
 
   const resolvedLocale = computed<SupportedLocale>(() =>
     localePreference.value === 'system' ? systemLocale.value : localePreference.value,
@@ -101,6 +114,18 @@ export const useSettingsStore = defineStore('settings', () => {
         if (typeof parsed.service === 'string') bleService.value = parsed.service
         if (typeof parsed.rx === 'string') bleRx.value = parsed.rx
         if (typeof parsed.tx === 'string') bleTx.value = parsed.tx
+      } catch {
+        /* ignore malformed preferences */
+      }
+    }
+    const storedTcp = readStorage(TCP_KEY)
+    if (storedTcp) {
+      try {
+        const parsed = JSON.parse(storedTcp)
+        if (typeof parsed.host === 'string') tcpHost.value = parsed.host.trim()
+        const port = typeof parsed.port === 'number' ? parsed.port : Number(parsed.port)
+        if (Number.isInteger(port) && port >= 1 && port <= 65535) tcpPort.value = port
+        if (typeof parsed.remember === 'boolean') tcpRemember.value = parsed.remember
       } catch {
         /* ignore malformed preferences */
       }
@@ -171,12 +196,40 @@ export const useSettingsStore = defineStore('settings', () => {
     writeStorage(BLE_KEY, JSON.stringify({ service: bleService.value, rx: bleRx.value, tx: bleTx.value }))
   }
 
+  function persistTcpEndpoint() {
+    if (tcpRemember.value && tcpHost.value) {
+      writeStorage(TCP_KEY, JSON.stringify({ host: tcpHost.value, port: tcpPort.value }))
+    } else {
+      removeStorage(TCP_KEY)
+    }
+  }
+
+  function setTcpEndpoint(host: string, port: number, remember = tcpRemember.value) {
+    tcpHost.value = host.trim()
+    tcpPort.value = port
+    tcpRemember.value = remember
+    persistTcpEndpoint()
+  }
+
+  function setTcpRemember(value: boolean) {
+    tcpRemember.value = value
+    persistTcpEndpoint()
+  }
+
+  function forgetTcpEndpoint() {
+    tcpHost.value = ''
+    tcpPort.value = DEFAULT_TCP_PORT
+    tcpRemember.value = true
+    removeStorage(TCP_KEY)
+  }
+
   function reset() {
     setTheme('abyss')
     setLocale('system')
     setPreferredTransport('usb')
     setAutoReconnect(true)
     resetBleUuids()
+    forgetTcpEndpoint()
   }
 
   function listenForSystemLocale() {
@@ -214,6 +267,9 @@ export const useSettingsStore = defineStore('settings', () => {
     bleService,
     bleRx,
     bleTx,
+    tcpHost,
+    tcpPort,
+    tcpRemember,
     hydrate,
     applyTheme,
     applyLanguage,
@@ -223,6 +279,9 @@ export const useSettingsStore = defineStore('settings', () => {
     setAutoReconnect,
     setBleUuids,
     resetBleUuids,
+    setTcpEndpoint,
+    setTcpRemember,
+    forgetTcpEndpoint,
     reset,
     listenForSystemLocale,
     t,
