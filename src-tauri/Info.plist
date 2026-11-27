@@ -7,6 +7,6 @@
   <key>NSBluetoothPeripheralUsageDescription</key>
   <string>Proxmark Studio uses Bluetooth to communicate with a Proxmark3 Bluetooth bridge.</string>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>Proxmark Studio uses a local loopback connection to forward Bluetooth LE frames to the embedded client.</string>
+  <string>Proxmark Studio uses the local network to reach a Proxmark5 Wi-Fi/TCP endpoint and to forward Bluetooth LE frames to the embedded client.</string>
 </dict>
 </plist>
