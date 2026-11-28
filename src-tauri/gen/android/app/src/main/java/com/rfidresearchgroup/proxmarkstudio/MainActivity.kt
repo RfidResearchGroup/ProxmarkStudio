@@ -16,6 +16,33 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     appWebView = webView
+    // Register after the base activity so this callback takes precedence over
+    // the stock WebView history handler.
+    onBackPressedDispatcher.addCallback(this, backCallback)
+  }
+
+  private val backCallback = object : OnBackPressedCallback(true) {
+    override fun handleOnBackPressed() {
+      val webView = appWebView
+      if (webView == null) {
+        finishFromBack()
+        return
+      }
+      webView.evaluateJavascript(
+        "window.__pm3HandleBack ? window.__pm3HandleBack() : false",
+      ) { handled ->
+        // The page reports whether it consumed the press. Anything else
+        // (home screen, missing handler) falls through to Android.
+        if (handled != "true") finishFromBack()
+      }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun finishFromBack() {
+      isEnabled = false
+      this@MainActivity.onBackPressed()
+      isEnabled = true
+    }
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,31 +54,5 @@ class MainActivity : TauriActivity() {
     )
     super.onCreate(savedInstanceState)
 
-    onBackPressedDispatcher.addCallback(
-      this,
-      object : OnBackPressedCallback(true) {
-        override fun handleOnBackPressed() {
-          val webView = appWebView
-          if (webView == null) {
-            finishFromBack()
-            return
-          }
-          webView.evaluateJavascript(
-            "window.__pm3HandleBack ? window.__pm3HandleBack() : false",
-          ) { handled ->
-            // The page reports whether it consumed the press. Anything else
-            // (home screen, missing handler) falls through to Android.
-            if (handled != "true") finishFromBack()
-          }
-        }
-
-        @Suppress("DEPRECATION")
-        private fun finishFromBack() {
-          isEnabled = false
-          this@MainActivity.onBackPressed()
-          isEnabled = true
-        }
-      },
-    )
   }
 }
