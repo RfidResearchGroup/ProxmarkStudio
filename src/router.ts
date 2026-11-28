@@ -64,6 +64,23 @@ router.afterEach((to) => {
   document.title = title ? `${settings.t(title)} · Proxmark Studio` : 'Proxmark Studio'
 })
 
+declare global {
+  interface Window {
+    /** Called by the Android activity before it closes the app. */
+    __pm3HandleBack?: () => boolean
+  }
+}
+
+// Android asks the web view first. Going back from any screen lands on the
+// device page, which clears the in-app stack; from there Android closes the app.
+if (typeof window !== 'undefined') {
+  window.__pm3HandleBack = () => {
+    if (router.currentRoute.value.name === 'home') return false
+    void router.replace({ name: 'home' })
+    return true
+  }
+}
+
 const viewPreloaders = [
   () => import('@/views/FilesView.vue'),
   () => import('@/views/SettingsView.vue'),

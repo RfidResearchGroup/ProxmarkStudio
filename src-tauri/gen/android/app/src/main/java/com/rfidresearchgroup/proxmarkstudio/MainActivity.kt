@@ -2,10 +2,22 @@ package com.rfidresearchgroup.proxmarkstudio
 
 import android.graphics.Color
 import android.os.Bundle
+import android.webkit.WebView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 
 class MainActivity : TauriActivity() {
+  private var appWebView: WebView? = null
+
+  // Back navigation is handled in JS so the router can decide between going
+  // back to the home screen and letting Android finish the activity.
+  override val handleBackNavigation: Boolean = false
+
+  override fun onWebViewCreate(webView: WebView) {
+    appWebView = webView
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     // The app is always dark. Force light status/navigation bar icons so the
     // clock and battery stay readable above the WebView.
@@ -14,5 +26,32 @@ class MainActivity : TauriActivity() {
       navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
     )
     super.onCreate(savedInstanceState)
+
+    onBackPressedDispatcher.addCallback(
+      this,
+      object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+          val webView = appWebView
+          if (webView == null) {
+            finishFromBack()
+            return
+          }
+          webView.evaluateJavascript(
+            "window.__pm3HandleBack ? window.__pm3HandleBack() : false",
+          ) { handled ->
+            // The page reports whether it consumed the press. Anything else
+            // (home screen, missing handler) falls through to Android.
+            if (handled != "true") finishFromBack()
+          }
+        }
+
+        @Suppress("DEPRECATION")
+        private fun finishFromBack() {
+          isEnabled = false
+          this@MainActivity.onBackPressed()
+          isEnabled = true
+        }
+      },
+    )
   }
 }
