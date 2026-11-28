@@ -37,11 +37,11 @@ class MainActivity : TauriActivity() {
       }
     }
 
-    @Suppress("DEPRECATION")
     private fun finishFromBack() {
-      isEnabled = false
-      this@MainActivity.onBackPressed()
-      isEnabled = true
+      // Finish directly instead of delegating to onBackPressed(): the base
+      // activity also registers a WebView history callback, which would walk
+      // the tab history instead of closing the app.
+      this@MainActivity.finish()
     }
   }
 
