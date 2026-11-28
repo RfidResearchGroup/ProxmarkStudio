@@ -58,7 +58,24 @@ router.beforeEach((to) => {
   return false
 })
 
+export type TabRoute = 'home' | 'files' | 'settings'
+
+const tabRoutes = new Set<string>(['home', 'files', 'settings'])
+let lastTab: TabRoute = 'home'
+let lastBackAt = 0
+const EXIT_WINDOW_MS = 2000
+
+function isTabRoute(name: unknown): name is TabRoute {
+  return typeof name === 'string' && tabRoutes.has(name)
+}
+
+// Remember which tab is underneath auxiliary pages (terminal, firmware) so
+// Android back returns there.
 router.afterEach((to) => {
+  if (isTabRoute(to.name)) {
+    lastTab = to.name
+    lastBackAt = 0
+  }
   const settings = useSettingsStore()
   const title = to.meta?.title as TranslationKey | undefined
   document.title = title ? `${settings.t(title)} · Proxmark Studio` : 'Proxmark Studio'
@@ -71,12 +88,29 @@ declare global {
   }
 }
 
-// Android asks the web view first. Going back from any screen lands on the
-// device page, which clears the in-app stack; from there Android closes the app.
-if (typeof window !== 'undefined') {
+/**
+ * Wire the Android back button. Tab pages are top-level destinations, so back
+ * never walks the tab history: the first press asks for confirmation and a
+ * second press within two seconds closes the app. From an auxiliary page back
+ * returns to the tab that opened it.
+ */
+export function installBackHandler() {
+  if (typeof window === 'undefined') return
+  const settings = useSettingsStore()
+  const toast = useToastStore()
   window.__pm3HandleBack = () => {
-    if (router.currentRoute.value.name === 'home') return false
-    void router.replace({ name: 'home' })
+    const current = router.currentRoute.value
+    if (isTabRoute(current.name)) {
+      const now = Date.now()
+      if (now - lastBackAt > EXIT_WINDOW_MS) {
+        lastBackAt = now
+        toast.info(settings.t('shell.pressBackAgain'))
+        return true
+      }
+      lastBackAt = 0
+      return false
+    }
+    void router.replace({ name: lastTab })
     return true
   }
 }

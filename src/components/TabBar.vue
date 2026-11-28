@@ -21,6 +21,7 @@ const items = computed(() => [
         v-for="item in items"
         :key="item.name"
         :to="item.to"
+        replace
         class="tab"
         :class="{ 'tab--active': route.name === item.name }"
       >

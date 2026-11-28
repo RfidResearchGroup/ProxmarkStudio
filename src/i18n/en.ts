@@ -64,6 +64,7 @@ export const en = {
   'shell.statusBusy': 'Connecting',
   'shell.statusOnline': 'Connected',
   'shell.noSession': 'No active session',
+  'shell.pressBackAgain': 'Press back again to exit',
   'window.minimize': 'Minimize',
   'window.maximize': 'Maximize',
   'window.restore': 'Restore',

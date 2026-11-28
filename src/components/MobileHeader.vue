@@ -27,7 +27,7 @@ const statusLabel = () => {
 
 <template>
   <header class="mobile-header">
-    <RouterLink to="/" class="mobile-brand">
+    <RouterLink to="/" replace class="mobile-brand">
       <BrandMark :size="22" />
       <span class="mobile-brand__title">{{ pageName() }}</span>
     </RouterLink>

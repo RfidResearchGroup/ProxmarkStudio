@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'
-import { router } from './router'
+import { installBackHandler, router } from './router'
 import { useSettingsStore } from './stores/settings'
 import '@xterm/xterm/css/xterm.css'
 import './styles/tokens.css'
@@ -11,6 +11,7 @@ const app = createApp(App)
 const pinia = createPinia()
 app.use(pinia)
 app.use(router)
+installBackHandler()
 
 const settings = useSettingsStore()
 settings.hydrate()

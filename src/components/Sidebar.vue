@@ -110,6 +110,7 @@ function openRepository() {
         v-for="item in navItems"
         :key="item.name"
         :to="item.to"
+        replace
         class="nav__item"
         :class="{ 'nav__item--active': route.name === item.name }"
       >

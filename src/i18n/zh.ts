@@ -66,6 +66,7 @@ export const zh: Record<TranslationKey, string> = {
   'shell.statusBusy': '连接中',
   'shell.statusOnline': '已连接',
   'shell.noSession': '无活动会话',
+  'shell.pressBackAgain': '再按一次退出',
   'window.minimize': '最小化',
   'window.maximize': '最大化',
   'window.restore': '还原',
