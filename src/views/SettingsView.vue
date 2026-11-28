@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import BrandMark from '@/components/BrandMark.vue'
 import {
   ArrowUpRight,
   Check,
@@ -18,7 +19,6 @@ import {
   Save,
   Settings2,
   ShieldAlert,
-  Sparkles,
   Usb,
   Bluetooth,
   Radio,
@@ -48,14 +48,16 @@ const bleDraft = reactive({
   tx: settings.bleTx,
 })
 
-const themes = computed<
-  Array<{ id: ThemeName; name: string; description: string }>
->(() => [
-  { id: 'abyss', name: settings.t('settings.themeAbyss'), description: settings.t('settings.themeAbyssDesc') },
-  { id: 'midnight', name: settings.t('settings.themeMidnight'), description: settings.t('settings.themeMidnightDesc') },
-  { id: 'carbon', name: settings.t('settings.themeCarbon'), description: settings.t('settings.themeCarbonDesc') },
-  { id: 'nebula', name: settings.t('settings.themeNebula'), description: settings.t('settings.themeNebulaDesc') },
+const themes = computed<Array<{ id: ThemeName; name: string }>>(() => [
+  { id: 'abyss', name: settings.t('settings.themeAbyss') },
+  { id: 'midnight', name: settings.t('settings.themeMidnight') },
+  { id: 'carbon', name: settings.t('settings.themeCarbon') },
+  { id: 'nebula', name: settings.t('settings.themeNebula') },
 ])
+
+const activeThemeName = computed(
+  () => themes.value.find((theme) => theme.id === settings.theme)?.name ?? '',
+)
 
 const languages = computed(() => [
   { id: 'system' as const, name: settings.t('settings.followSystem'), detail: navigator.language || '—', glyph: 'AUTO' },
@@ -181,12 +183,10 @@ onMounted(async () => {
   <div class="page settings-page">
     <header class="page-head">
       <div>
-        <span class="eyebrow">{{ settings.t('settings.eyebrow') }}</span>
         <h1 class="page-title">{{ settings.t('settings.title') }}</h1>
         <p class="page-subtitle">{{ settings.t('settings.subtitle') }}</p>
       </div>
       <div class="head-actions">
-        <span class="autosave">{{ settings.t('settings.autosave') }}</span>
         <button class="btn btn--ghost btn--sm" @click="resetOpen = true">
           <RotateCcw :size="14" />
           {{ settings.t('settings.reset') }}
@@ -199,7 +199,7 @@ onMounted(async () => {
         <section class="panel settings-card">
           <div class="panel-head">
             <h3 class="panel-title"><Palette :size="15" />{{ settings.t('settings.appearance') }}</h3>
-            <span class="badge">{{ settings.theme }}</span>
+            <span class="badge">{{ activeThemeName }}</span>
           </div>
           <div class="panel-body">
             <p class="card-hint">{{ settings.t('settings.appearanceHint') }}</p>
@@ -222,12 +222,10 @@ onMounted(async () => {
                 </span>
                 <span class="theme-option__text">
                   <strong>{{ theme.name }}</strong>
-                  <em>{{ theme.description }}</em>
                 </span>
                 <span v-if="settings.theme === theme.id" class="theme-option__check"><Check :size="12" /></span>
               </button>
             </div>
-            <p class="footnote"><Info :size="12" />{{ settings.t('settings.darkOnly') }}</p>
           </div>
         </section>
 
@@ -457,11 +455,11 @@ onMounted(async () => {
       <div class="settings-col settings-col--side">
         <section class="panel settings-card about-card">
           <div class="panel-head">
-            <h3 class="panel-title"><Sparkles :size="15" />{{ settings.t('settings.about') }}</h3>
+            <h3 class="panel-title"><Info :size="15" />{{ settings.t('settings.about') }}</h3>
           </div>
           <div class="panel-body">
             <div class="about-brand">
-              <span class="about-brand__icon"><Sparkles :size="20" /></span>
+              <BrandMark :size="30" />
               <div>
                 <strong>Proxmark Studio</strong>
                 <span>{{ settings.t('shell.tagline') }}</span>
@@ -543,12 +541,7 @@ onMounted(async () => {
 
 <style scoped>
 .settings-page {
-  padding-bottom: 72px;
-}
-
-.autosave {
-  font-size: 11.5px;
-  color: var(--faint);
+  padding-bottom: 48px;
 }
 
 .spinning {
@@ -557,7 +550,7 @@ onMounted(async () => {
 
 .settings-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.82fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.8fr);
   gap: 16px;
   align-items: start;
 }
@@ -570,41 +563,41 @@ onMounted(async () => {
 }
 
 .settings-card .panel-body {
-  padding-top: 14px;
+  padding-top: 12px;
 }
 
 .card-hint {
-  margin-bottom: 14px;
-  font-size: 11.5px;
-  line-height: 1.6;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 1.55;
   color: var(--muted);
 }
+
+/* ---------------------------------------------------------------- themes */
 
 .theme-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
+  gap: 8px;
 }
 
 .theme-option {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 8px;
+  gap: 7px;
+  padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.012);
+  border-radius: var(--radius-md);
+  background: transparent;
   text-align: left;
   transition:
     border-color var(--transition),
-    background var(--transition),
-    transform var(--transition);
+    background var(--transition);
 }
 
 .theme-option:hover {
   border-color: var(--border-strong);
-  transform: translateY(-1px);
 }
 
 .theme-option--active {
@@ -615,93 +608,89 @@ onMounted(async () => {
 .theme-preview {
   position: relative;
   display: flex;
-  height: 58px;
-  border-radius: 7px;
+  height: 46px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .theme-preview--abyss {
-  background: #071323;
+  background: #0f1012;
 }
 .theme-preview--midnight {
-  background: #070c16;
+  background: #0e0e14;
 }
 .theme-preview--carbon {
-  background: #100d0a;
+  background: #121110;
 }
 .theme-preview--nebula {
-  background: #0b0918;
+  background: #0e1211;
 }
 
 .theme-preview__sidebar {
-  width: 23%;
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  width: 24%;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .theme-preview--abyss .theme-preview__sidebar {
-  background: #0d2038;
+  background: #0a0b0d;
 }
 .theme-preview--midnight .theme-preview__sidebar {
-  background: #0d1624;
+  background: #09090e;
 }
 .theme-preview--carbon .theme-preview__sidebar {
-  background: #191511;
+  background: #0c0b0a;
 }
 .theme-preview--nebula .theme-preview__sidebar {
-  background: #15112b;
+  background: #090c0b;
 }
 
 .theme-preview__body {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   flex: 1;
-  padding: 10px 8px;
+  padding: 8px 7px;
 }
 
 .theme-preview__body i {
-  width: 78%;
-  height: 3px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.17);
+  width: 74%;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .theme-preview__body i:nth-child(2) {
-  width: 54%;
-  height: 8px;
-  border-radius: 4px;
-  opacity: 0.5;
+  width: 52%;
+  height: 7px;
+  border-radius: 2px;
+  opacity: 0.55;
 }
 
 .theme-preview__body i.short {
-  width: 34%;
+  width: 32%;
 }
 
 .theme-preview__accent {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+  right: 7px;
+  bottom: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
 }
 
 .theme-preview--abyss .theme-preview__accent {
-  background: #4d9fff;
-  box-shadow: 0 0 7px #4d9fff;
+  background: #5f8deb;
 }
 .theme-preview--midnight .theme-preview__accent {
-  background: #4cf0c8;
-  box-shadow: 0 0 7px #4cf0c8;
+  background: #8980e8;
 }
 .theme-preview--carbon .theme-preview__accent {
-  background: #ffb454;
-  box-shadow: 0 0 7px #ffb454;
+  background: #c99a5e;
 }
 .theme-preview--nebula .theme-preview__accent {
-  background: #b18cff;
-  box-shadow: 0 0 7px #b18cff;
+  background: #55a892;
 }
 
 .theme-option__text {
@@ -709,43 +698,29 @@ onMounted(async () => {
   flex-direction: column;
   gap: 1px;
   min-width: 0;
+  padding: 0 2px 2px;
 }
 
 .theme-option__text strong {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-soft);
-}
-
-.theme-option__text em {
-  font-style: normal;
-  font-size: 11.5px;
-  line-height: 1.35;
-  color: var(--faint);
 }
 
 .theme-option__check {
   position: absolute;
-  top: 13px;
-  right: 13px;
+  top: 10px;
+  right: 10px;
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: var(--accent);
   color: var(--accent-contrast);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
-.footnote {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 11px;
-  font-size: 11.5px;
-  color: var(--faint);
-}
+/* ---------------------------------------------------------------- language */
 
 .language-grid {
   display: grid;
@@ -757,11 +732,11 @@ onMounted(async () => {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px;
-  border-radius: 10px;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.012);
+  background: transparent;
   text-align: left;
   transition:
     border-color var(--transition),
@@ -780,14 +755,14 @@ onMounted(async () => {
 .language-option__glyph {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
   background: var(--panel-strong);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 10.5px;
+  font-weight: 500;
   flex: none;
 }
 
@@ -803,8 +778,8 @@ onMounted(async () => {
 }
 
 .language-option__text strong {
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-soft);
   white-space: nowrap;
 }
@@ -820,18 +795,29 @@ onMounted(async () => {
 
 .language-option__dot {
   position: absolute;
-  top: 9px;
-  right: 9px;
+  top: 8px;
+  right: 8px;
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--accent);
 }
 
+.footnote {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+/* ---------------------------------------------------------------- resources */
+
 .resource-summary {
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 4px 12px;
+  border-radius: var(--radius-md);
+  padding: 2px 12px;
   background: var(--panel-inset);
 }
 
@@ -840,8 +826,8 @@ onMounted(async () => {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding: 8px 0;
-  border-bottom: 1px dashed var(--border);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .resource-summary__row:last-child {
@@ -849,14 +835,14 @@ onMounted(async () => {
 }
 
 .resource-summary__row > span {
-  font-size: 11px;
-  color: var(--faint);
+  font-size: 12px;
+  color: var(--muted);
   flex: none;
 }
 
 .resource-summary__row > strong {
-  font-size: 11px;
-  font-weight: 550;
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--text-soft);
   text-align: right;
   overflow: hidden;
@@ -865,20 +851,19 @@ onMounted(async () => {
 }
 
 .resource-summary__row > strong.commit {
-  color: var(--accent);
+  color: var(--text-soft);
 }
 
 .resource-summary__row > strong.path {
-  font-size: 11px;
   color: var(--muted);
 }
 
 .release-card {
-  margin-top: 11px;
-  padding: 11px 12px;
-  border: 1px solid var(--border-accent);
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--accent-faint), rgba(0, 0, 0, 0.1));
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel-inset);
 }
 
 .release-card__top {
@@ -890,18 +875,15 @@ onMounted(async () => {
 
 .release-card__eyebrow {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--faint);
+  font-size: 11px;
+  color: var(--muted);
 }
 
 .release-card__tag {
   display: block;
   margin-top: 2px;
   font-size: 12px;
-  font-weight: 620;
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -909,7 +891,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-top: 7px;
+  margin-top: 6px;
   font-size: 11px;
   color: var(--muted);
   overflow: hidden;
@@ -918,8 +900,8 @@ onMounted(async () => {
 }
 
 .release-card__sha {
-  margin-top: 4px;
-  font-size: 10px;
+  margin-top: 3px;
+  font-size: 10.5px;
   color: var(--faint);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -930,29 +912,26 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 8px;
-  border-color: var(--border);
-  background: var(--panel-inset);
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
 .release-card--empty {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  border-color: rgba(255, 196, 107, 0.25);
-  background: var(--warning-dim);
+  gap: 8px;
+  border-color: var(--border);
   color: var(--warning);
 }
 
 .release-card--empty strong {
   display: block;
-  font-size: 11.5px;
-  color: var(--warning);
+  font-size: 12px;
+  color: var(--text-soft);
 }
 
 .release-card--empty p {
-  margin-top: 3px;
+  margin-top: 2px;
   font-size: 11.5px;
   line-height: 1.45;
   color: var(--muted);
@@ -973,11 +952,11 @@ onMounted(async () => {
 
 .download-progress__head .mono {
   font-size: 11.5px;
-  color: var(--accent);
+  color: var(--text-soft);
 }
 
 .progress-track {
-  height: 5px;
+  height: 4px;
   margin-top: 6px;
   border-radius: 99px;
   background: var(--panel-strong);
@@ -988,9 +967,8 @@ onMounted(async () => {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  background: var(--accent);
   transition: width 300ms var(--ease-out);
-  box-shadow: 0 0 10px var(--accent);
 }
 
 .error-text {
@@ -1007,16 +985,18 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 13px;
+  margin-top: 12px;
 }
+
+/* ---------------------------------------------------------------- preferences */
 
 .preference-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 11px 0;
-  border-bottom: 1px dashed var(--border);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .preference-row:last-child {
@@ -1032,15 +1012,15 @@ onMounted(async () => {
 }
 
 .preference-row strong {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--text-soft);
 }
 
 .preference-row span {
   font-size: 11.5px;
   line-height: 1.45;
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .segmented__item:disabled {
@@ -1049,62 +1029,52 @@ onMounted(async () => {
 }
 
 .preset-note {
-  margin: -4px 0 13px;
+  margin: -2px 0 12px;
   padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
   background: var(--panel-inset);
   font-size: 11.5px;
   line-height: 1.5;
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .uuid-fields {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .uuid-fields .input {
-  height: 36px;
+  height: 30px;
   font-size: 11px;
 }
 
 .inline-actions {
   display: flex;
   gap: 6px;
-  margin-top: 12px;
+  margin-top: 10px;
 }
+
+/* ---------------------------------------------------------------- about */
 
 .about-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 13px;
-}
-
-.about-brand__icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, var(--accent-dim), var(--secondary-dim));
-  color: var(--accent);
+  margin-bottom: 12px;
 }
 
 .about-brand strong {
   display: block;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--text);
 }
 
 .about-brand span {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  color: var(--faint);
+  font-size: 11.5px;
+  color: var(--muted);
 }
 
 .about-rows {
@@ -1117,8 +1087,8 @@ onMounted(async () => {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 0;
-  border-bottom: 1px dashed var(--border);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .about-rows > div:last-child {
@@ -1126,13 +1096,13 @@ onMounted(async () => {
 }
 
 .about-rows span {
-  font-size: 11.5px;
-  color: var(--faint);
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .about-rows strong {
   font-size: 11.5px;
-  font-weight: 550;
+  font-weight: 500;
   color: var(--text-soft);
   text-align: right;
 }
@@ -1149,12 +1119,12 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 32px;
+  height: 30px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--muted);
   font-size: 11.5px;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .about-link:hover {
@@ -1163,9 +1133,9 @@ onMounted(async () => {
 }
 
 .path-box {
-  padding: 9px 10px;
+  padding: 8px 10px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--panel-inset);
   font-size: 11px;
   line-height: 1.5;
@@ -1174,8 +1144,8 @@ onMounted(async () => {
 }
 
 .gpl-card .panel-body > p {
-  font-size: 11px;
-  line-height: 1.65;
+  font-size: 11.5px;
+  line-height: 1.6;
   color: var(--muted);
 }
 
@@ -1183,11 +1153,11 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-top: 10px;
+  margin-top: 8px;
   padding: 0;
   color: var(--accent);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .reset-copy {
@@ -1210,16 +1180,12 @@ onMounted(async () => {
 
 @media (max-width: 640px) {
   .settings-page {
-    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 
   .settings-col--side {
     display: flex;
     flex-direction: column;
-  }
-
-  .autosave {
-    display: none;
   }
 
   .head-actions {
@@ -1233,25 +1199,21 @@ onMounted(async () => {
   .theme-option {
     flex-direction: row;
     align-items: center;
-    gap: 11px;
+    gap: 10px;
   }
 
   .theme-preview {
-    width: 86px;
-    height: 50px;
+    width: 88px;
+    height: 46px;
     flex: none;
   }
 
-  .theme-option__text em {
-    display: block;
+  .theme-option__text {
+    padding: 0;
   }
 
   .language-grid {
     grid-template-columns: 1fr;
-  }
-
-  .language-option {
-    padding: 9px;
   }
 
   .resource-actions {
@@ -1265,22 +1227,17 @@ onMounted(async () => {
   .preference-row {
     flex-direction: column;
     align-items: stretch;
-    gap: 9px;
+    gap: 8px;
   }
 
   .preference-row .switch {
     align-self: flex-end;
   }
 
-  .settings-col--side {
-    display: flex;
-  }
-
   .about-links {
     flex-direction: column;
   }
 }
-
 
 @media (max-width: 860px) {
   .settings-grid {
@@ -1295,14 +1252,6 @@ onMounted(async () => {
 
   .settings-col--side > .settings-card {
     width: 100%;
-  }
-}
-
-
-@media (min-width: 641px) and (max-width: 860px) {
-  .settings-page {
-    padding-top: 24px;
-    padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
 }
 </style>

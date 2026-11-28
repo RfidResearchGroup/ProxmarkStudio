@@ -38,8 +38,9 @@ ULTIMATE, ICOPVX, Proxmark5 and other Proxmark variants.
 - **Client resources** downloaded from the matching plugin GitHub release. The
   app resolves the release by the client commit, verifies SHA-256, and installs
   the archive into the client's user resource layout automatically.
-- **Dark-first design** with four themes (Abyss blue by default), a desktop
-  sidebar, a mobile tab bar, and a frameless desktop window with custom chrome.
+- **Dark-first design** with four neutral themes (graphite blue by default), a
+  desktop sidebar, a mobile tab bar, and a frameless desktop window with custom
+  chrome.
 - **English + Simplified Chinese**, following the system language by default and
   switchable in Settings.
 

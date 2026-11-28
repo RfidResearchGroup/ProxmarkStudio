@@ -52,13 +52,13 @@ let history: string[] = []
 let historyIndex = -1
 
 const OUTPUT_COLORS: Record<string, string> = {
-  '+': '\x1b[38;2;76;240;200m',
-  '=': '\x1b[38;2;106;168;255m',
-  '!': '\x1b[38;2;255;107;129m',
-  '#': '\x1b[38;2;125;155;195m',
-  '*': '\x1b[38;2;255;196;107m',
-  '-': '\x1b[38;2;255;196;107m',
-  '?': '\x1b[38;2;177;140;255m',
+  '+': '\x1b[38;2;90;171;132m',
+  '=': '\x1b[38;2;95;141;235m',
+  '!': '\x1b[38;2;224;108;117m',
+  '#': '\x1b[38;2;139;145;154m',
+  '*': '\x1b[38;2;211;160;79m',
+  '-': '\x1b[38;2;211;160;79m',
+  '?': '\x1b[38;2;157;143;214m',
 }
 
 // The client disables its own ANSI colours when stdout is redirected. Restore
@@ -93,8 +93,6 @@ function flushOutput() {
   colorPending = ''
 }
 
-const prompt = '\x1b[38;2;76;240;200m pm3 \x1b[0m\x1b[38;2;86;102;127m›\x1b[0m '
-
 const statusText = computed(() => {
   if (running.value) return settings.t('terminal.running')
   if (connection.isConnected) return settings.t('terminal.ready')
@@ -102,11 +100,11 @@ const statusText = computed(() => {
 })
 
 function cssVar(name: string): string {
-  if (typeof window === 'undefined') return '#4cf0c8'
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#4cf0c8'
+  if (typeof window === 'undefined') return '#5f8deb'
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#5f8deb'
 }
 
-function hexToRgbTriplet(hex: string, fallback = '76;240;200'): string {
+function hexToRgbTriplet(hex: string, fallback = '95;141;235'): string {
   const normalized = hex.replace('#', '')
   if (normalized.length !== 6) return fallback
   const value = Number.parseInt(normalized, 16)
@@ -114,41 +112,50 @@ function hexToRgbTriplet(hex: string, fallback = '76;240;200'): string {
   return `${(value >> 16) & 255};${(value >> 8) & 255};${value & 255}`
 }
 
+function promptText(): string {
+  const accent = hexToRgbTriplet(cssVar('--accent'))
+  const faint = hexToRgbTriplet(cssVar('--faint'), '95;101;110')
+  return `\x1b[38;2;${accent}m pm3 \x1b[0m\x1b[38;2;${faint}m›\x1b[0m `
+}
+
 function terminalTheme() {
+  const accent = cssVar('--accent')
+  const accentRgb = hexToRgbTriplet(accent)
+  const deep = cssVar('--bg-deep')
   return {
-    background: '#050810',
+    background: deep,
     foreground: cssVar('--text'),
-    cursor: cssVar('--accent'),
-    cursorAccent: '#050810',
-    selectionBackground: 'rgba(76, 240, 200, 0.24)',
-    black: '#050810',
+    cursor: accent,
+    cursorAccent: deep,
+    selectionBackground: `rgba(${accentRgb}, 0.22)`,
+    black: deep,
     red: cssVar('--danger'),
     green: cssVar('--success'),
     yellow: cssVar('--warning'),
     blue: cssVar('--secondary'),
-    magenta: '#b18cff',
-    cyan: cssVar('--accent'),
-    white: '#e8eef8',
-    brightBlack: '#56667f',
-    brightRed: '#ff8a9d',
-    brightGreen: '#8bffe6',
-    brightYellow: '#ffd89a',
-    brightBlue: '#93c1ff',
-    brightMagenta: '#d0b8ff',
-    brightCyan: '#8bffe6',
-    brightWhite: '#ffffff',
+    magenta: '#9d8fd6',
+    cyan: accent,
+    white: cssVar('--text'),
+    brightBlack: cssVar('--faint'),
+    brightRed: '#e89aa1',
+    brightGreen: '#7fc9a4',
+    brightYellow: '#e0c07a',
+    brightBlue: '#8fb4f5',
+    brightMagenta: '#bcb0ec',
+    brightCyan: cssVar('--accent-strong'),
+    brightWhite: '#f2f4f6',
   }
 }
 
 function writeWelcome() {
   if (!term) return
-  if (connection.isConnected) term.write(prompt)
+  if (connection.isConnected) term.write(promptText())
 }
 
 function renderLine() {
   if (!term) return
   term.write('\r\x1b[2K')
-  term.write(prompt)
+  term.write(promptText())
   term.write(lineBuffer)
   const back = lineBuffer.length - cursorPos
   if (back > 0) term.write(`\x1b[${back}D`)
@@ -312,7 +319,7 @@ function onTerminalKey(event: KeyboardEvent): boolean {
 
 function writePrompt() {
   if (!term || !connection.isConnected) return
-  term.write(prompt)
+  term.write(promptText())
 }
 
 async function onTerminalData(data: string) {
@@ -629,11 +636,8 @@ onUnmounted(() => {
         <ArrowLeft :size="18" />
       </button>
       <div class="terminal-brand">
-        <BrandMark :size="28" />
-        <div class="terminal-brand__text">
-          <span>{{ settings.t('terminal.title') }}</span>
-          <em>{{ settings.t('terminal.eyebrow') }}</em>
-        </div>
+        <BrandMark :size="22" />
+        <span>{{ settings.t('terminal.title') }}</span>
       </div>
 
       <div class="terminal-actions">
@@ -681,8 +685,7 @@ onUnmounted(() => {
 
     <div v-else class="terminal-empty">
       <div class="terminal-empty__card">
-        <span class="terminal-empty__icon"><Unplug :size="26" /></span>
-        <span class="eyebrow">{{ settings.t('terminal.eyebrow') }}</span>
+        <span class="terminal-empty__icon"><Unplug :size="22" /></span>
         <h1>{{ settings.t('terminal.connectFirst') }}</h1>
         <p>{{ settings.t('terminal.connectFirstBody') }}</p>
         <div class="terminal-empty__actions">
@@ -727,9 +730,7 @@ onUnmounted(() => {
   height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
-  background:
-    radial-gradient(900px 500px at 80% -10%, var(--accent-faint), transparent 62%),
-    var(--bg-deep);
+  background: var(--bg-deep);
   overflow: hidden;
 }
 
@@ -737,13 +738,11 @@ onUnmounted(() => {
   grid-row: 1;
   display: flex;
   align-items: center;
-  gap: 14px;
-  height: 58px;
-  padding: 0 14px;
+  gap: 10px;
+  height: 48px;
+  padding: 0 12px;
   border-bottom: 1px solid var(--border);
-  background: rgba(8, 13, 22, 0.8);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: var(--bg-deep);
   flex: none;
 }
 
@@ -758,7 +757,7 @@ onUnmounted(() => {
   padding: 6px 8px;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
-  background: rgba(8, 13, 22, 0.94);
+  background: var(--bg-deep);
 }
 
 .terminal-toolbar__keys {
@@ -766,7 +765,7 @@ onUnmounted(() => {
   flex: 1;
   min-width: 0;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   overflow: visible;
 }
 
@@ -781,11 +780,11 @@ onUnmounted(() => {
 
 .terminal-toolbar__key {
   flex: none;
-  min-width: 34px;
-  height: 30px;
+  min-width: 32px;
+  height: 28px;
   padding: 0 7px;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--muted);
   font-family: var(--font-mono);
@@ -795,13 +794,13 @@ onUnmounted(() => {
 
 .terminal-toolbar__key:active,
 .terminal-toolbar__key.is-active {
-  border-color: var(--accent);
+  border-color: var(--border-accent);
   color: var(--accent);
   background: var(--accent-faint);
 }
 
 .terminal-toolbar__font {
-  min-width: 30px;
+  min-width: 28px;
   font-size: 12px;
 }
 
@@ -822,58 +821,33 @@ onUnmounted(() => {
 .terminal-back {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
   color: var(--muted);
   flex: none;
 }
 
 .terminal-back:hover {
   color: var(--text);
-  border-color: var(--border-strong);
   background: var(--panel-hover);
 }
 
 .terminal-brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   flex: none;
-}
-
-.terminal-brand__text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
-.terminal-brand__text span {
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text);
-}
-
-.terminal-brand__text em {
-  margin-top: 2px;
-  font-family: var(--font-mono);
-  font-style: normal;
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  color: var(--faint);
 }
 
 .terminal-actions {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 2px;
   margin-left: auto;
-}
-
-.terminal-actions .icon-btn {
-  width: 33px;
-  height: 33px;
 }
 
 .terminal-body {
@@ -890,11 +864,8 @@ onUnmounted(() => {
   display: flex;
   flex: 1;
   flex-direction: column;
-  height: auto;
   min-height: 0;
-  border: 0;
-  border-radius: 0;
-  background: #050810;
+  background: var(--bg-deep);
   overflow: hidden;
   touch-action: pan-y;
 }
@@ -903,14 +874,12 @@ onUnmounted(() => {
   flex: 1;
   min-height: 0;
   padding: 0;
-  background:
-    radial-gradient(900px 500px at 100% 0%, var(--accent-faint), transparent 60%),
-    #050810;
+  background: var(--bg-deep);
 }
 
 .terminal-host :deep(.xterm) {
   height: 100%;
-  padding: 13px 6px 10px 16px;
+  padding: 12px 6px 10px 14px;
 }
 
 .terminal-host :deep(.xterm-viewport) {
@@ -942,58 +911,54 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 440px;
-  padding: 34px;
+  max-width: 400px;
+  padding: 28px;
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   background: var(--panel);
   text-align: center;
-  box-shadow: var(--shadow-panel);
-  backdrop-filter: blur(18px);
 }
 
 .terminal-empty__icon {
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  margin-bottom: 18px;
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  background: var(--panel-inset);
-  color: var(--faint);
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-md);
+  background: var(--panel-strong);
+  color: var(--muted);
 }
 
 .terminal-empty__card h1 {
-  margin-top: 11px;
-  font-size: 24px;
-  font-weight: 650;
-  letter-spacing: -0.04em;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .terminal-empty__card p {
-  margin-top: 9px;
+  margin-top: 6px;
   font-size: 12.5px;
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--muted);
 }
 
 .terminal-empty__actions {
   display: flex;
   gap: 8px;
-  margin-top: 22px;
+  margin-top: 18px;
 }
 
 .terminal-status {
   grid-row: 4;
   display: flex;
   align-items: center;
-  gap: 14px;
-  height: 30px;
-  padding: 0 17px;
+  gap: 12px;
+  height: 28px;
+  padding: 0 12px;
   border-top: 1px solid var(--border);
-  background: rgba(7, 12, 20, 0.9);
-  font-size: 11.5px;
+  background: var(--bg-deep);
+  font-size: 11px;
   color: var(--faint);
   flex: none;
 }
@@ -1008,7 +973,7 @@ onUnmounted(() => {
 .status-text {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1020,10 +985,10 @@ onUnmounted(() => {
 .terminal-status__command {
   max-width: 280px;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--panel-inset);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10.5px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1041,7 +1006,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 10.5px;
   white-space: nowrap;
 }
 
@@ -1051,34 +1016,17 @@ onUnmounted(() => {
 
 @media (max-width: 860px) {
   .terminal-bar {
-    gap: 8px;
-    padding-inline: 9px;
-    height: 54px;
+    gap: 6px;
+    padding-inline: 8px;
+    height: 48px;
   }
 
-  .terminal-brand__text {
+  .terminal-brand span {
     display: none;
-  }
-
-  .terminal-actions {
-    gap: 2px;
-  }
-
-  .terminal-actions .icon-btn {
-    width: 30px;
-    height: 30px;
   }
 
   .terminal-actions .icon-btn:nth-child(2) {
     display: none;
-  }
-
-  .terminal-body {
-    padding: 0;
-  }
-
-  .terminal-host {
-    padding: 0;
   }
 
   .terminal-host :deep(.xterm) {
@@ -1105,7 +1053,7 @@ onUnmounted(() => {
   }
 
   .terminal-empty__card {
-    padding: 26px 22px;
+    padding: 22px 18px;
   }
 
   .terminal-empty__actions {

@@ -2,7 +2,6 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import {
-  Activity,
   Check,
   ChevronRight,
   FolderOpen,
@@ -97,12 +96,11 @@ function openRepository() {
 
 <template>
   <aside class="sidebar">
-    <div class="sidebar__glow" aria-hidden="true" />
     <header class="brand">
-      <BrandMark :size="38" />
+      <BrandMark :size="26" />
       <div class="brand__text">
-        <span class="brand__name">PROXMARK</span>
-        <span class="brand__sub">STUDIO <em>{{ settings.t('shell.tagline') }}</em></span>
+        <span class="brand__name">Proxmark Studio</span>
+        <span class="brand__sub">{{ settings.t('shell.tagline') }}</span>
       </div>
     </header>
 
@@ -115,23 +113,20 @@ function openRepository() {
         class="nav__item"
         :class="{ 'nav__item--active': route.name === item.name }"
       >
-        <span class="nav__icon">
-          <component :is="item.icon" :size="17" :stroke-width="1.9" />
-        </span>
+        <component :is="item.icon" :size="16" :stroke-width="1.8" class="nav__icon" />
         <span>{{ item.label }}</span>
-        <span class="nav__marker" />
       </RouterLink>
     </nav>
 
     <div class="sidebar__spacer" />
 
-    <RouterLink v-if="connection.isConnected" to="/terminal" class="session-card session-card--online">
+    <RouterLink v-if="connection.isConnected" to="/terminal" class="session-card">
       <div class="session-card__top">
         <span class="status-dot status-dot--online" />
         <span class="session-card__state">{{ statusLabel }}</span>
-        <ChevronRight :size="15" class="session-card__chevron" />
+        <ChevronRight :size="14" class="session-card__chevron" />
       </div>
-      <div class="session-card__port mono">{{ connection.portLabel }}</div>
+      <div class="session-card__port mono truncate">{{ connection.portLabel }}</div>
       <div class="session-card__transport">
         <Terminal :size="12" />
         {{ settings.t('shell.openTerminal') }}
@@ -142,9 +137,10 @@ function openRepository() {
       <div class="session-card__top">
         <span class="status-dot" :class="`status-dot--${statusClass}`" />
         <span class="session-card__state">{{ statusLabel }}</span>
-        <Activity :size="14" class="session-card__chevron" />
       </div>
-      <div class="session-card__port session-card__port--muted">{{ settings.t('shell.noSession') }}</div>
+      <div class="session-card__port session-card__port--muted truncate">
+        {{ settings.t('shell.noSession') }}
+      </div>
       <div class="session-card__transport">
         <Usb :size="12" />
         {{ platform.osLabel }} · {{ platform.info.arch }}
@@ -155,13 +151,13 @@ function openRepository() {
       <div class="foot-actions">
         <div ref="languageRoot" class="language-wrap">
           <button
-            class="icon-btn icon-btn--bordered"
+            class="icon-btn"
             :title="settings.t('shell.language')"
             aria-haspopup="menu"
             :aria-expanded="languageOpen"
             @click="languageOpen = !languageOpen"
           >
-            <Languages :size="16" />
+            <Languages :size="15" />
           </button>
           <Transition name="fade">
             <div v-if="languageOpen" class="language-menu" role="menu">
@@ -175,16 +171,16 @@ function openRepository() {
                 @click="selectLocale(option.id)"
               >
                 <span>{{ option.label }}</span>
-                <Check v-if="settings.localePreference === option.id" :size="14" />
+                <Check v-if="settings.localePreference === option.id" :size="13" />
               </button>
             </div>
           </Transition>
         </div>
-        <button class="icon-btn icon-btn--bordered" :title="settings.t('shell.theme')" @click="cycleTheme">
-          <Palette :size="16" />
+        <button class="icon-btn" :title="settings.t('shell.theme')" @click="cycleTheme">
+          <Palette :size="15" />
         </button>
-        <button class="icon-btn icon-btn--bordered" title="GitHub" @click="openRepository">
-          <Github :size="16" />
+        <button class="icon-btn" title="GitHub" @click="openRepository">
+          <Github :size="15" />
         </button>
       </div>
       <div class="foot-meta">
@@ -205,179 +201,108 @@ function openRepository() {
   width: var(--sidebar-width);
   height: 100vh;
   height: 100dvh;
-  padding: 26px 18px 18px;
-  background: linear-gradient(180deg, rgba(9, 15, 26, 0.86), rgba(5, 8, 15, 0.94));
+  padding: 12px 10px 10px;
+  background: var(--bg-deep);
   border-right: 1px solid var(--border);
   overflow: visible;
   flex: none;
   z-index: 10;
 }
 
-[data-theme='carbon'] .sidebar {
-  background: linear-gradient(180deg, rgba(20, 17, 14, 0.9), rgba(8, 7, 6, 0.96));
-}
-
-[data-theme='nebula'] .sidebar {
-  background: linear-gradient(180deg, rgba(16, 13, 33, 0.9), rgba(7, 5, 16, 0.96));
-}
-
-.sidebar__glow {
-  position: absolute;
-  top: -140px;
-  left: -80px;
-  width: 300px;
-  height: 300px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--accent-faint), transparent 68%);
-  pointer-events: none;
-}
-
 .brand {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 0 6px 26px;
+  gap: 9px;
+  padding: 6px 8px 18px;
 }
 
 .brand__text {
   display: flex;
   flex-direction: column;
-  line-height: 1.1;
+  min-width: 0;
+  line-height: 1.25;
 }
 
 .brand__name {
-  font-size: 14px;
-  font-weight: 760;
-  letter-spacing: 0.15em;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   color: var(--text);
 }
 
 .brand__sub {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 4px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
+  font-size: 11px;
   color: var(--muted);
-}
-
-.brand__sub em {
-  font-style: normal;
-  color: var(--accent);
-  opacity: 0.85;
+  white-space: nowrap;
 }
 
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 1px;
 }
 
 .nav__label {
-  padding: 0 10px 9px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  padding: 4px 8px 6px;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--faint);
 }
 
 .nav__item {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 11px;
-  height: 43px;
-  padding: 0 11px;
-  border-radius: 11px;
-  border: 1px solid transparent;
+  gap: 9px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
   color: var(--muted);
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 500;
   transition:
     color var(--transition),
-    background var(--transition),
-    border-color var(--transition);
+    background var(--transition);
 }
 
 .nav__item:hover {
-  color: var(--text-soft);
-  background: rgba(255, 255, 255, 0.025);
+  color: var(--text);
+  background: var(--panel-hover);
 }
 
 .nav__item--active {
   color: var(--text);
-  background: linear-gradient(90deg, var(--accent-dim), rgba(255, 255, 255, 0.015));
-  border-color: var(--border);
+  background: var(--panel-strong);
 }
 
 .nav__icon {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
   color: var(--faint);
-  transition: color var(--transition), background var(--transition);
+  flex: none;
+}
+
+.nav__item:hover .nav__icon {
+  color: var(--muted);
 }
 
 .nav__item--active .nav__icon {
   color: var(--accent);
-  background: var(--accent-faint);
-}
-
-.nav__item:hover .nav__icon {
-  color: var(--text-soft);
-}
-
-.nav__marker {
-  position: absolute;
-  left: -19px;
-  top: 50%;
-  width: 3px;
-  height: 20px;
-  border-radius: 0 3px 3px 0;
-  background: var(--accent);
-  transform: translateY(-50%) scaleY(0);
-  transition: transform var(--transition);
-  box-shadow: 0 0 12px var(--accent);
-}
-
-.nav__item--active .nav__marker {
-  transform: translateY(-50%) scaleY(1);
 }
 
 .sidebar__spacer {
   flex: 1;
-  min-height: 26px;
+  min-height: 24px;
 }
 
 .session-card {
   display: block;
-  padding: 13px 13px 12px;
-  border-radius: 13px;
+  padding: 10px 11px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: var(--panel-inset);
-  transition:
-    border-color var(--transition),
-    background var(--transition),
-    transform var(--transition);
+  background: var(--panel);
+  transition: border-color var(--transition);
 }
 
-.session-card--online {
-  border-color: var(--border-accent);
-  background: linear-gradient(145deg, var(--accent-faint), rgba(8, 13, 23, 0.5));
-}
-
-.session-card--online:hover {
-  transform: translateY(-1px);
-  border-color: var(--accent);
+a.session-card:hover {
+  border-color: var(--border-strong);
 }
 
 .session-card__top {
@@ -388,22 +313,20 @@ function openRepository() {
 
 .session-card__state {
   flex: 1;
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-soft);
 }
 
 .session-card__chevron {
   color: var(--faint);
+  flex: none;
 }
 
 .session-card__port {
-  margin-top: 7px;
+  margin-top: 6px;
   font-size: 11px;
-  color: var(--accent);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--text-soft);
 }
 
 .session-card__port--muted {
@@ -417,25 +340,23 @@ function openRepository() {
   gap: 5px;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px dashed var(--border);
+  border-top: 1px solid var(--border);
   font-size: 11px;
   color: var(--muted);
 }
 
 .sidebar__foot {
-  margin-top: 14px;
-  padding: 13px 3px 2px;
+  margin-top: 10px;
+  padding: 8px 0 2px;
   border-top: 1px solid var(--border);
 }
 
 .foot-actions {
   display: flex;
-  gap: 7px;
+  gap: 2px;
 }
 
 .foot-actions .icon-btn {
-  width: 34px;
-  height: 34px;
   flex: 1;
 }
 
@@ -452,17 +373,17 @@ function openRepository() {
 .language-menu {
   position: absolute;
   left: 0;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 6px);
   z-index: 50;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  width: 188px;
-  padding: 5px;
+  gap: 1px;
+  width: 176px;
+  padding: 4px;
   border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--panel-solid);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48);
+  box-shadow: var(--shadow-md);
 }
 
 .language-menu__item {
@@ -470,9 +391,9 @@ function openRepository() {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  height: 35px;
-  padding: 0 10px;
-  border-radius: 8px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius-xs);
   color: var(--text-soft);
   font-size: 12.5px;
   text-align: left;
@@ -485,21 +406,20 @@ function openRepository() {
 
 .language-menu__item--active {
   color: var(--accent);
-  background: var(--accent-faint);
 }
 
 .foot-meta {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 12px;
-  padding: 0 3px;
-  font-size: 11.5px;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 0 2px;
+  font-size: 11px;
   color: var(--faint);
 }
 
 .foot-meta .mono {
-  font-size: 11.5px;
+  font-size: 11px;
 }
 
 .foot-dot {

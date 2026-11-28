@@ -58,8 +58,8 @@ onUnmounted(() => {
 <template>
   <header class="titlebar" data-tauri-drag-region @dblclick="toggleMaximize">
     <div class="titlebar__identity" data-tauri-drag-region>
-      <BrandMark :size="18" />
-      <span class="titlebar__name" data-tauri-drag-region>PROXMARK <em>STUDIO</em></span>
+      <BrandMark :size="16" />
+      <span class="titlebar__name" data-tauri-drag-region>Proxmark Studio</span>
       <span class="titlebar__slash" data-tauri-drag-region>/</span>
       <span class="titlebar__section" data-tauri-drag-region>{{ pageName }}</span>
     </div>
@@ -97,21 +97,10 @@ onUnmounted(() => {
   align-items: center;
   height: 38px;
   padding-left: 12px;
-  background:
-    linear-gradient(180deg, rgba(10, 16, 28, 0.96), rgba(6, 10, 18, 0.92)),
-    var(--bg-deep);
+  background: var(--bg-deep);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(20px) saturate(1.2);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
   user-select: none;
   -webkit-user-select: none;
-}
-
-[data-theme='carbon'] .titlebar {
-  background: linear-gradient(180deg, rgba(21, 18, 15, 0.96), rgba(10, 9, 8, 0.94));
-}
-[data-theme='nebula'] .titlebar {
-  background: linear-gradient(180deg, rgba(18, 14, 36, 0.96), rgba(8, 6, 18, 0.94));
 }
 
 .titlebar__identity {
@@ -122,27 +111,19 @@ onUnmounted(() => {
 }
 
 .titlebar__name {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-soft);
 }
 
-.titlebar__name em {
-  font-style: normal;
-  color: var(--accent);
-}
-
 .titlebar__slash {
-  margin-left: 3px;
-  font-size: 11px;
+  margin-left: 2px;
+  font-size: 12px;
   color: var(--faint);
 }
 
 .titlebar__section {
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -163,7 +144,6 @@ onUnmounted(() => {
   place-items: center;
   width: 46px;
   height: 100%;
-  border-radius: 0;
   color: var(--muted);
   transition:
     background var(--transition),

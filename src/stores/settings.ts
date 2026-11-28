@@ -139,10 +139,10 @@ export const useSettingsStore = defineStore('settings', () => {
     document.documentElement.dataset.theme = theme.value
     document.documentElement.classList.add('dark')
     const colors: Record<ThemeName, string> = {
-      abyss: '#050b16',
-      midnight: '#050810',
-      carbon: '#0b0a09',
-      nebula: '#080714',
+      abyss: '#0f1012',
+      midnight: '#0e0e14',
+      carbon: '#121110',
+      nebula: '#0e1211',
     }
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) meta.setAttribute('content', colors[theme.value])
