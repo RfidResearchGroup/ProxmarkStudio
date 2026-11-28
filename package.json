@@ -21,7 +21,7 @@
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build --no-bundle",
     "tauri:build:all": "tauri build",
-    "icons": "tauri icon assets/app-icon.png"
+    "icons": "tauri icon assets/app-icon.json"
   },
   "dependencies": {
     "@mnlphlp/plugin-blec": "^0.18.0",
