@@ -12,7 +12,7 @@ if (!existsSync(viteBin)) {
   process.exit(1)
 }
 
-const args = mode === 'build' ? ['build'] : ['--host', '127.0.0.1', '--port', '1420']
+const args = mode === 'build' ? ['build'] : ['--host', '0.0.0.0', '--port', '1420']
 const child = spawn(process.execPath, [viteBin, ...args], {
   cwd: root,
   stdio: 'inherit',
