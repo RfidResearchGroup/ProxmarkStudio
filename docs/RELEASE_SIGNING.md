@@ -23,14 +23,16 @@ keeps only the unsigned build outputs.
    release, checks each file against the release's `SHA256SUMS` asset, signs
    them, and creates or updates a release with the same tag in the private
    repository, containing:
-   * `ProxmarkStudio-<version>-android-universal-debug-signed.apk`,
-   * `ProxmarkStudio-<version>-android-arm64-debug-signed.apk`,
+   * `ProxmarkStudio-<version>-android-universal-signed.apk`,
+   * `ProxmarkStudio-<version>-android-arm64-signed.apk`,
    * `ProxmarkStudio-<version>-ios-arm64.ipa` (App Store / TestFlight build,
      signed with an Apple Distribution certificate and an App Store profile).
 
-   Once production Android signing is configured the APK suffixes become
-   `-signed` instead of `-debug-signed`.  Uploading the `.ipa` to App Store
-   Connect is a manual step.
+   Android signing requires the production keystore secrets in the private
+   repository; iOS signing requires the distribution certificate and profile.
+   If one set is missing, that platform's job fails, while the other platform
+   can still publish.  Uploading the `.ipa` to App Store Connect is a manual
+   step.
 4. The private workflow records the result (with a link to the private release)
    on the trigger issue.
 
@@ -51,6 +53,10 @@ The App only needs to be installed on `ForestWeave` (the private repository's
 owner) with Issues: write.  Publishing the signed artifacts uses the private
 workflow's own `GITHUB_TOKEN`; no App installation on `RfidResearchGroup` is
 required.
+
+The Android keystore and the iOS distribution material are stored only in the
+private repository's secrets.  See its README for the exact names and for
+`tools/secret_builder.py`, a small GUI that generates the secret values.
 
 To request signing for a release that was published manually, run
 **Actions → Request release signing → Run workflow** with the tag.
