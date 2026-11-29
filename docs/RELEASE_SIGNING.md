@@ -63,8 +63,8 @@ To request signing for a release that was published manually, run
   signer parses it as data and never evaluates it.  No trigger text reaches a
   shell.
 * The private signer rejects forged, edited, stale, mis-targeted or
-  non-canonical requests, and cross-checks the release, version and asset
-  digests before signing anything.  It refuses to publish to the public
+  non-canonical requests, and cross-checks the tag, version and asset
+  checksums before signing anything.  It refuses to publish to the public
   repository even if misconfigured.
 * `GITHUB_TOKEN` in the notifier is only used to read the release; the App token
   is scoped to one repository, one permission, and is discarded after the job.
