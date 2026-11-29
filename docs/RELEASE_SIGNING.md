@@ -19,9 +19,10 @@ keeps only the unsigned build outputs.
      channel.
 3. The private workflow validates the comment, downloads
    `ProxmarkStudio-<version>-android-{universal,arm64}.apk` and
-   `ProxmarkStudio-<version>-ios-arm64.app.zip` by asset id, verifies their
-   SHA-256 digests, signs them, and creates or updates a release with the same
-   tag in the private repository, containing:
+   `ProxmarkStudio-<version>-ios-arm64.app.zip` directly from the public
+   release, checks each file against the release's `SHA256SUMS` asset, signs
+   them, and creates or updates a release with the same tag in the private
+   repository, containing:
    * `ProxmarkStudio-<version>-android-universal-debug-signed.apk`,
    * `ProxmarkStudio-<version>-android-arm64-debug-signed.apk`,
    * `ProxmarkStudio-<version>-ios-arm64.ipa` (App Store / TestFlight build,
