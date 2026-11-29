@@ -1,0 +1,59 @@
+name: Request release signing
+
+# Called by Build after a versioned release is published, or run manually for a
+# release that was created outside the workflow.  The private signing
+# repository reacts to the comment this workflow posts.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag in the main repository'
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag in the main repository (vMAJOR.MINOR.PATCH)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  request:
+    name: Request signed mobile assets
+    if: github.repository == 'RfidResearchGroup/ProxmarkStudio'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Mint token for the signing repository
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ vars.RELEASER_OWNER || 'ForestWeave' }}
+          repositories: ${{ vars.RELEASER_REPO_NAME || 'ProxmarkStudioReleaser' }}
+          permission-issues: write
+
+      - name: Post signing request
+        env:
+          MAIN_REPO_TOKEN: ${{ github.token }}
+          RELEASER_TOKEN: ${{ steps.app.outputs.token }}
+          TAG: ${{ inputs.tag }}
+          RELEASER_REPO: ${{ vars.RELEASER_REPO || 'ForestWeave/ProxmarkStudioReleaser' }}
+          TRIGGER_LABEL: release-signing
+          RELEASE_TRIGGER_HMAC_KEY: ${{ secrets.RELEASE_TRIGGER_HMAC_KEY }}
+        run: node scripts/request-signing.mjs

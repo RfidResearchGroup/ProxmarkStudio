@@ -187,6 +187,13 @@ Pushes to `main` publish debug builds to the rolling latest prerelease using the
 newest tag version; pushing a `v*` tag publishes optimized release builds with
 the tag version. Local builds use the fixed version `0.0.1-local`.
 
+Versioned releases also request signed Android and iOS artifacts from the
+private signing repository. The signed APKs and the App Store `.ipa` are
+published in that private repository's release with the same tag; the public
+release keeps the unsigned build outputs. See
+[docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md) for the trigger protocol and
+the required repository configuration.
+
 The macOS DMGs are ad-hoc signed but not notarized, because the release workflow
 has no Apple Developer ID. macOS still quarantines anything downloaded from a
 browser, so on first launch move the app into `/Applications` and clear the

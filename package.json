@@ -21,7 +21,8 @@
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build --no-bundle",
     "tauri:build:all": "tauri build",
-    "icons": "tauri icon assets/app-icon.json"
+    "icons": "tauri icon assets/app-icon.json",
+    "test:signing": "node --test scripts/request-signing.test.mjs"
   },
   "dependencies": {
     "@mnlphlp/plugin-blec": "^0.18.0",
