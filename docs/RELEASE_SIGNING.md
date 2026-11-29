@@ -58,6 +58,12 @@ The Android keystore and the iOS distribution material are stored only in the
 private repository's secrets.  See its README for the exact names and for
 `tools/secret_builder.py`, a small GUI that generates the secret values.
 
+Certificate creation guides (based on the official documentation dated
+2026-11-29) are in the private repository:
+
+* [Android signing setup](https://github.com/ForestWeave/ProxmarkStudioReleaser/blob/main/docs/android-signing-setup.md)
+* [iOS App Store signing setup](https://github.com/ForestWeave/ProxmarkStudioReleaser/blob/main/docs/ios-signing-setup.md)
+
 To request signing for a release that was published manually, run
 **Actions → Request release signing → Run workflow** with the tag.
 
