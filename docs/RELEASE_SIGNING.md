@@ -31,8 +31,9 @@ keeps only the unsigned build outputs.
    Android signing requires the production keystore secrets in the private
    repository; iOS signing requires the distribution certificate and profile.
    If one set is missing, that platform's job fails, while the other platform
-   can still publish.  Uploading the `.ipa` to App Store Connect is a manual
-   step.
+   can still publish.  If the private repository has the `ASC_*` secrets, the
+   `.ipa` is uploaded to App Store Connect/TestFlight after publishing;
+   submitting it for App Store review remains a manual step.
 4. The private workflow records the result (with a link to the private release)
    on the trigger issue.
 
@@ -63,6 +64,7 @@ Certificate creation guides (based on the official documentation dated
 
 * [Android signing setup](https://github.com/ForestWeave/ProxmarkStudioReleaser/blob/main/docs/android-signing-setup.md)
 * [iOS App Store signing setup](https://github.com/ForestWeave/ProxmarkStudioReleaser/blob/main/docs/ios-signing-setup.md)
+* [App Store Connect upload setup](https://github.com/ForestWeave/ProxmarkStudioReleaser/blob/main/docs/appstore-connect-upload.md)
 
 To request signing for a release that was published manually, run
 **Actions → Request release signing → Run workflow** with the tag.
