@@ -15,7 +15,7 @@ src-tauri/            Tauri/Rust backend and desktop configuration
   src/bridge.rs       loopback TCP bridge for BLE/USB/SPP frames
 plugins/tauri-plugin-transport  Android USB CDC-ACM + Bluetooth SPP bridge
 scripts/              frontend runner, plugin bootstrap, platform helpers
-docs/screenshots/     UI captures
+docs/screenshots/     UI captures (desktop) and phone/ store-listing captures
 src-tauri/gen/android Android Studio project (committed for manifest tweaks)
 _temp/                local toolchain/plugin cache, ignored by git
 ```
