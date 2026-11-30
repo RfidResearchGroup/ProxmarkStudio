@@ -78,6 +78,21 @@ const isHome = computed(() => route.name === 'home')
   padding-top: 0;
 }
 
+/*
+ * iPadOS draws app windows with a title bar that overlaps the web view. Its
+ * height is exposed as the top safe-area inset; keep the sidebar brand and the
+ * page content below it. Desktop windows report 0, so nothing moves there.
+ */
+@media (min-width: 861px) {
+  .sidebar {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+
+  .shell__main {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
 @media (max-width: 860px) {
   .shell--mobile .shell__content {
     padding-top: calc(var(--header-height) + env(safe-area-inset-top));
