@@ -40,6 +40,11 @@ keeps only the unsigned build outputs.
 Rolling `latest` builds are development builds and are **not** signed
 automatically.
 
+The iOS job runs on `macos-26` and refuses to build with an iOS SDK older than
+26: App Store Connect rejects uploads built with the iOS 18.5 SDK. Re-signing an
+older `.app` cannot fix this, so a release intended for TestFlight must be
+rebuilt from a tag whose build used the iOS 26 SDK.
+
 ## Configuration
 
 | Where | Name | Purpose |

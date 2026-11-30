@@ -352,12 +352,28 @@ jobs:
 
   ios:
     name: iOS / arm64 (unsigned)
-    runs-on: macos-15
+    # App Store Connect rejects builds made with the iOS 18.5 SDK: Apple now
+    # requires the iOS 26 SDK (Xcode 26). macos-15 only has the older SDK, so
+    # the iOS job must use the macOS 26 image; the check below fails fast if
+    # the image ever falls behind.
+    runs-on: macos-26
     steps:
       - name: Check out
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
+
+      - name: Check Xcode and iOS SDK
+        shell: bash
+        run: |
+          xcodebuild -version
+          SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK: $SDK_VERSION"
+          major="${SDK_VERSION%%.*}"
+          if [ "$major" -lt 26 ]; then
+            echo "::error::iOS SDK $SDK_VERSION is too old; App Store Connect requires iOS 26 or later."
+            exit 1
+          fi
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v5
