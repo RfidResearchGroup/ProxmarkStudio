@@ -364,6 +364,7 @@ jobs:
           fetch-depth: 0
 
       - name: Check Xcode and iOS SDK
+        id: xcode
         shell: bash
         run: |
           xcodebuild -version
@@ -374,6 +375,7 @@ jobs:
             echo "::error::iOS SDK $SDK_VERSION is too old; App Store Connect requires iOS 26 or later."
             exit 1
           fi
+          echo "major=$major" >> "$GITHUB_OUTPUT"
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v5
@@ -394,10 +396,15 @@ jobs:
         with:
           targets: aarch64-apple-ios
 
+      # The Swift bridge bakes the toolchain's library search paths into its
+      # build-script output. Reusing a cache saved under another Xcode makes the
+      # linker look for clang_rt.ios under a toolchain that no longer exists, so
+      # the key carries the SDK major and a toolchain change starts clean.
       - name: Cache Rust
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
+          key: xcode-${{ steps.xcode.outputs.major }}
 
       - name: Set up Proxmark3 plugin
         shell: bash
