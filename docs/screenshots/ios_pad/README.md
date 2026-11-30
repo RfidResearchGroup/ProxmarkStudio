@@ -12,4 +12,4 @@ iPad captures used for the App Store listing.
 The Devices and Settings screens show a sample BLE session and a sample
 workspace so the screens are populated; no Proxmark was attached while the
 captures were taken. Re-capture the set after interface changes (see
-[`docs/DEVELOPMENT.md`](../../../DEVELOPMENT.md#app-store-screenshots)).
+[`docs/DEVELOPMENT.md`](../../DEVELOPMENT.md#app-store-screenshots)).

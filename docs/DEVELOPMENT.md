@@ -182,7 +182,7 @@ xcrun simctl status_bar booted override --time "9:41" \
 xcrun simctl io booted screenshot docs/screenshots/ios/01-devices.png
 ```
 
-iPad captures live in [`docs/screenshots/pad/ios`](../docs/screenshots/pad/ios)
+iPad captures live in [`docs/screenshots/ios_pad`](../docs/screenshots/ios_pad)
 and use a 13-inch iPad simulator (2064 × 2752, opaque PNG), the 13-inch iPad
 slot in App Store Connect. The wide layout starts below the iPadOS window title
 bar because the shell honours the top safe-area inset:
@@ -191,7 +191,7 @@ bar because the shell honours the top safe-area inset:
 xcrun simctl boot "iPad Pro 13-inch (M5)"
 xcrun simctl status_bar booted override --time "9:41" \
   --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
-xcrun simctl io booted screenshot docs/screenshots/pad/ios/01-devices.png
+xcrun simctl io booted screenshot docs/screenshots/ios_pad/01-devices.png
 ```
 
 The iPad system language controls the date shown in its status bar; switch it
