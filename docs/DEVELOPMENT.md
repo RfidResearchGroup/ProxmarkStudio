@@ -15,7 +15,7 @@ src-tauri/            Tauri/Rust backend and desktop configuration
   src/bridge.rs       loopback TCP bridge for BLE/USB/SPP frames
 plugins/tauri-plugin-transport  Android USB CDC-ACM + Bluetooth SPP bridge
 scripts/              frontend runner, plugin bootstrap, platform helpers
-docs/screenshots/     UI captures (desktop) and phone/ store-listing captures
+docs/screenshots/     UI captures: desktop, android/ and ios/ store listings
 src-tauri/gen/android Android Studio project (committed for manifest tweaks)
 _temp/                local toolchain/plugin cache, ignored by git
 ```
@@ -183,6 +183,25 @@ xcrun simctl io booted screenshot docs/screenshots/ios/01-devices.png
 ```
 
 Re-capture the set after UI changes so the listing matches the shipped build.
+
+### Play Store screenshots
+
+Android store captures live in
+[`docs/screenshots/android`](../docs/screenshots/android), with English in that
+folder and Simplified Chinese in `zh-Hans/`. Google Play accepts phone
+screenshots up to a 2:1 aspect ratio, so they are taken at 1080 × 2160 instead of
+the phone's native 1080 × 2400:
+
+```bash
+adb shell wm size 1080x2160
+adb shell screencap -p /sdcard/shot.png
+adb pull /sdcard/shot.png
+adb shell wm size reset
+```
+
+Connect a Proxmark (USB, SPP or BLE) first, pick the language under
+**Settings → Language**, and convert every capture to an opaque 24-bit PNG before
+uploading.
 
 ## Automated builds
 
