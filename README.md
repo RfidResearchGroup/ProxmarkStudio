@@ -48,6 +48,21 @@ ULTIMATE, ICOPVX, Proxmark5 and other Proxmark variants.
 | --- | --- | --- | --- |
 | ![Home](docs/screenshots/home.png) | ![Terminal](docs/screenshots/terminal.png) | ![Files](docs/screenshots/files.png) | ![Settings](docs/screenshots/settings.png) |
 
+### Mobile (iOS)
+
+Phone captures from a 6.9-inch iPhone simulator at **1320 × 2868**, the size App
+Store Connect expects for its 6.9-inch screenshot slot. The full set lives in
+[`docs/screenshots/ios`](docs/screenshots/ios).
+
+| Devices | Files | Dump preview |
+| --- | --- | --- |
+| ![Devices](docs/screenshots/ios/01-devices.png) | ![Files](docs/screenshots/ios/02-files.png) | ![Dump preview](docs/screenshots/ios/03-file-preview.png) |
+| ![Settings](docs/screenshots/ios/04-settings.png) | ![Client resources](docs/screenshots/ios/05-client-resources.png) | ![Wi-Fi / TCP](docs/screenshots/ios/06-tcp-connect.png) |
+
+The same screens are captured in Simplified Chinese under
+[`docs/screenshots/ios/zh-Hans`](docs/screenshots/ios/zh-Hans) for the Chinese
+App Store listing.
+
 ## Platform support
 
 | Capability | Windows | macOS | Linux | Android | iOS |

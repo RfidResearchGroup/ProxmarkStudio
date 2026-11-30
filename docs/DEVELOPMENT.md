@@ -167,6 +167,23 @@ signed; signing and provisioning are handled by a separate automation
 environment. `src-tauri/Info.plist` includes the Bluetooth usage descriptions.
 iOS deliberately has no USB or SPP support.
 
+### App Store screenshots
+
+Store captures live in [`docs/screenshots/ios`](../docs/screenshots/ios). They
+are taken on a 6.9-inch iPhone simulator (1320 × 2868, opaque PNG), which is the
+image size App Store Connect requires for its 6.9-inch slot:
+
+```bash
+# pick any 6.9-inch iPhone simulator
+xcrun simctl list devices | grep "Pro Max"
+xcrun simctl boot "iPhone 18 Pro Max"
+xcrun simctl status_bar booted override --time "9:41" \
+  --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
+xcrun simctl io booted screenshot docs/screenshots/ios/01-devices.png
+```
+
+Re-capture the set after UI changes so the listing matches the shipped build.
+
 ## Automated builds
 
 [`.github/workflows/build.yml`](../.github/workflows/build.yml) builds and
