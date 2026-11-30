@@ -2,8 +2,9 @@
 
 Phone captures used for the App Store listing.
 
-- Device: 6.9-inch iPhone simulator (`iPhone 18 Pro Max`, iOS 27.2)
-- Size: 1320 × 2868 px, opaque PNG — the 6.9-inch slot in App Store Connect
+- Device: 6.3-inch iPhone simulator (`iPhone 17`, iOS 27.2)
+- Size: 1206 × 2622 px, opaque PNG — one of the sizes App Store Connect accepts
+  for the 6.1/6.3-inch slot
 - Status bar: forced to 9:41, full battery, Wi-Fi and cellular bars
 - Locales: English in this folder, Simplified Chinese in [`zh-Hans`](zh-Hans)
 

@@ -50,9 +50,9 @@ ULTIMATE, ICOPVX, Proxmark5 and other Proxmark variants.
 
 ### Mobile (iOS)
 
-Phone captures from a 6.9-inch iPhone simulator at **1320 × 2868**, the size App
-Store Connect expects for its 6.9-inch screenshot slot. The full set lives in
-[`docs/screenshots/ios`](docs/screenshots/ios).
+Phone captures from a 6.3-inch iPhone simulator at **1206 × 2622**, one of the
+sizes App Store Connect accepts for its 6.1/6.3-inch screenshot slot. The full
+set lives in [`docs/screenshots/ios`](docs/screenshots/ios).
 
 | Devices | Files | Dump preview |
 | --- | --- | --- |

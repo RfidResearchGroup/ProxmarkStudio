@@ -170,13 +170,13 @@ iOS deliberately has no USB or SPP support.
 ### App Store screenshots
 
 Store captures live in [`docs/screenshots/ios`](../docs/screenshots/ios). They
-are taken on a 6.9-inch iPhone simulator (1320 × 2868, opaque PNG), which is the
-image size App Store Connect requires for its 6.9-inch slot:
+are taken on a 6.3-inch iPhone simulator (1206 × 2622, opaque PNG), one of the
+sizes App Store Connect accepts for its 6.1/6.3-inch slot:
 
 ```bash
-# pick any 6.9-inch iPhone simulator
-xcrun simctl list devices | grep "Pro Max"
-xcrun simctl boot "iPhone 18 Pro Max"
+# pick any 6.3-inch iPhone simulator (1206 × 2622)
+xcrun simctl list devices | grep "iPhone 17"
+xcrun simctl boot "iPhone 17"
 xcrun simctl status_bar booted override --time "9:41" \
   --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
 xcrun simctl io booted screenshot docs/screenshots/ios/01-devices.png
