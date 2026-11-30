@@ -48,7 +48,7 @@ ULTIMATE, ICOPVX, Proxmark5 and other Proxmark variants.
 | --- | --- | --- | --- |
 | ![Home](docs/screenshots/home.png) | ![Terminal](docs/screenshots/terminal.png) | ![Files](docs/screenshots/files.png) | ![Settings](docs/screenshots/settings.png) |
 
-### Mobile (iOS)
+### Phone (iOS)
 
 Phone captures from a 6.3-inch iPhone simulator at **1206 × 2622**, one of the
 sizes App Store Connect accepts for its 6.1/6.3-inch screenshot slot. The full
@@ -62,6 +62,20 @@ set lives in [`docs/screenshots/ios`](docs/screenshots/ios).
 The same screens are captured in Simplified Chinese under
 [`docs/screenshots/ios/zh-Hans`](docs/screenshots/ios/zh-Hans) for the Chinese
 App Store listing.
+
+### Tablet (iPad)
+
+iPad captures from a 13-inch iPad simulator at **2064 × 2752**, the 13-inch
+iPad slot in App Store Connect. They use the wide sidebar layout and live in
+[`docs/screenshots/pad/ios`](docs/screenshots/pad/ios).
+
+| Devices | Files | Dump preview |
+| --- | --- | --- |
+| ![Devices](docs/screenshots/pad/ios/01-devices.png) | ![Files](docs/screenshots/pad/ios/02-files.png) | ![Dump preview](docs/screenshots/pad/ios/03-file-preview.png) |
+| ![Settings](docs/screenshots/pad/ios/04-settings.png) | ![Wi-Fi / TCP](docs/screenshots/pad/ios/05-tcp-connect.png) | |
+
+Simplified Chinese captures are in
+[`docs/screenshots/pad/ios/zh-Hans`](docs/screenshots/pad/ios/zh-Hans).
 
 ## Platform support
 
