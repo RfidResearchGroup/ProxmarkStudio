@@ -965,6 +965,7 @@ svg {
   .modal--wide,
   .modal--full {
     width: 100%;
+    height: auto;
     max-height: 90vh;
     max-height: 90dvh;
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;

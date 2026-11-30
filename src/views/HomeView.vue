@@ -1274,6 +1274,7 @@ onUnmounted(() => {
 .session-summary {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 7px;
   min-width: 0;
 }
@@ -1286,9 +1287,19 @@ onUnmounted(() => {
 }
 
 .session-summary__meta {
-  min-width: 0;
+  flex: none;
   font-size: 12px;
   color: var(--muted);
+  white-space: nowrap;
+}
+
+/* The port label is the only part allowed to shrink, so narrow phones keep
+   the status, transport and uptime on one line. */
+.session-summary__meta.truncate {
+  flex: 0 1 auto;
+  min-width: 56px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .session-summary__dot {
@@ -1434,6 +1445,30 @@ onUnmounted(() => {
   .session-detail__head {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  /* Let the summary take the card width so the port label can shrink instead
+     of pushing the transport and uptime past the edge. */
+  .session-summary {
+    width: 100%;
+  }
+
+  /* Slightly denser session card so it fits a 6.3-inch phone without the
+     bottom rows sliding under the tab bar. */
+  .session-detail {
+    padding: 12px;
+  }
+
+  .session-detail__head {
+    padding-bottom: 8px;
+  }
+
+  .session-detail__grid {
+    margin-top: 10px;
+  }
+
+  .info-row {
+    padding: 5px 0;
   }
 
   .session-detail__actions {
