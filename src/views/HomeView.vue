@@ -93,6 +93,18 @@ let clockTimer: number | null = null
 
 const capabilities = computed(() => platform.info.capabilities)
 
+// iOS exposes neither USB serial nor Bluetooth SPP, so the generic
+// "plug in / pair" copy would advertise transports the platform cannot use.
+const bleOnlyPlatform = computed(
+  () => !capabilities.value.usbSerial && !capabilities.value.spp,
+)
+const devicesHint = computed(() =>
+  settings.t(bleOnlyPlatform.value ? 'home.devicesHintBle' : 'home.devicesHint'),
+)
+const noDevicesHint = computed(() =>
+  settings.t(bleOnlyPlatform.value ? 'home.noDevicesHintBle' : 'home.noDevicesHint'),
+)
+
 function isPm3Name(name: string): boolean {
   return /pm|proxmark/i.test(name)
 }
@@ -545,7 +557,7 @@ onUnmounted(() => {
       <header class="connect-panel__head">
         <div>
           <h2 class="connect-panel__title">{{ settings.t('home.devicesTitle') }}</h2>
-          <p class="connect-panel__hint">{{ settings.t('home.devicesHint') }}</p>
+          <p class="connect-panel__hint">{{ devicesHint }}</p>
         </div>
         <button
           class="btn btn--sm"
@@ -616,7 +628,7 @@ onUnmounted(() => {
         <Cable :size="18" />
         <div>
           <strong>{{ settings.t('home.noDevices') }}</strong>
-          <p>{{ settings.t('home.noDevicesHint') }}</p>
+          <p>{{ noDevicesHint }}</p>
         </div>
       </div>
 

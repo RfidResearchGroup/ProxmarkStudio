@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import BrandMark from '@/components/BrandMark.vue'
 import {
   ArrowUpRight,
@@ -57,6 +57,47 @@ const themes = computed<Array<{ id: ThemeName; name: string }>>(() => [
 
 const activeThemeName = computed(
   () => themes.value.find((theme) => theme.id === settings.theme)?.name ?? '',
+)
+
+type PreferredTransport = 'usb' | 'ble' | 'spp'
+
+const capabilities = computed(() => platform.info.capabilities)
+
+function transportAvailable(transport: PreferredTransport): boolean {
+  if (transport === 'usb') return capabilities.value.usbSerial
+  if (transport === 'spp') return capabilities.value.spp
+  return capabilities.value.ble
+}
+
+// iOS has no USB serial or Bluetooth SPP. Keep the stored preference from
+// showing an unsupported transport as selected, and fall back to the first one
+// the platform can actually open.
+const effectiveTransport = computed<PreferredTransport>(() => {
+  if (transportAvailable(settings.preferredTransport)) return settings.preferredTransport
+  if (capabilities.value.ble) return 'ble'
+  if (capabilities.value.usbSerial) return 'usb'
+  if (capabilities.value.spp) return 'spp'
+  return settings.preferredTransport
+})
+
+watch(
+  () => [
+    platform.ready,
+    capabilities.value.usbSerial,
+    capabilities.value.ble,
+    capabilities.value.spp,
+    settings.preferredTransport,
+  ],
+  () => {
+    if (!platform.ready) return
+    if (
+      !transportAvailable(settings.preferredTransport) &&
+      effectiveTransport.value !== settings.preferredTransport
+    ) {
+      settings.setPreferredTransport(effectiveTransport.value)
+    }
+  },
+  { immediate: true },
 )
 
 const languages = computed(() => [
@@ -372,12 +413,11 @@ onMounted(async () => {
             <div class="preference-row">
               <div>
                 <strong>{{ settings.t('settings.preferredTransport') }}</strong>
-                <span>{{ settings.t('settings.connectionHint') }}</span>
               </div>
               <div class="segmented">
                 <button
                   class="segmented__item"
-                  :class="{ 'segmented__item--active': settings.preferredTransport === 'usb' }"
+                  :class="{ 'segmented__item--active': effectiveTransport === 'usb' }"
                   :disabled="!platform.info.capabilities.usbSerial"
                   @click="settings.setPreferredTransport('usb')"
                 >
@@ -385,7 +425,7 @@ onMounted(async () => {
                 </button>
                 <button
                   class="segmented__item"
-                  :class="{ 'segmented__item--active': settings.preferredTransport === 'ble' }"
+                  :class="{ 'segmented__item--active': effectiveTransport === 'ble' }"
                   :disabled="!platform.info.capabilities.ble"
                   @click="settings.setPreferredTransport('ble')"
                 >
@@ -393,7 +433,7 @@ onMounted(async () => {
                 </button>
                 <button
                   class="segmented__item"
-                  :class="{ 'segmented__item--active': settings.preferredTransport === 'spp' }"
+                  :class="{ 'segmented__item--active': effectiveTransport === 'spp' }"
                   :disabled="!platform.info.capabilities.spp"
                   @click="settings.setPreferredTransport('spp')"
                 >
