@@ -38,11 +38,11 @@ keeps only the unsigned build outputs.
    on the trigger issue.
 
 Tagged builds also publish `ProxmarkStudio-<version>-android-universal.aab`
-(Google Play upload bundle, all four ABIs).  It is built and signed with the
-debug key exactly like the APKs, so it still needs the Play **upload key**
-signature before Google Play accepts it; the private repository documents that
-step in `docs/playstore-upload.md`.  Rolling `latest` builds do not include an
-`.aab`.
+(Google Play upload bundle, all four ABIs).  Unlike the APKs it is built
+unsigned, so the private pipeline can sign it with the Play **upload key**
+without ending up with two certificates in the bundle; that step is documented
+in the private repository's `docs/playstore-upload.md`.  Rolling `latest` builds
+do not include an `.aab`.
 
 Rolling `latest` builds are development builds and are **not** signed
 automatically.

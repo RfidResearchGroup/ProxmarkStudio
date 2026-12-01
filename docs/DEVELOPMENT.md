@@ -121,7 +121,9 @@ powershell -ExecutionPolicy Bypass -File scripts/tauri-android.ps1 -Debug -Apk
 repackages the universal APK so all four `libproxmark_studio_lib.so` variants are
 included. Release builds (and `-Aab`) also package the universal Android App
 Bundle under `src-tauri/gen/android/app/build/outputs/bundle/universal<Profile>/`;
-that is the Google Play upload artifact, and CI builds it only for `v*` tags.
+that is the Google Play upload artifact, and CI builds it only for `v*` tags. It
+is built unsigned (`-Ppm3UnsignedBundle`) because the store signature is applied
+later.
 If the NDK is under `_temp/android-ndk/android-ndk-r27c`, the script finds it
 automatically; otherwise set `NDK_HOME` to an r27+ installation. The script also
 discovers the Android SDK and a JDK 17+ from the standard locations.

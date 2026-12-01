@@ -114,13 +114,15 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 # Google Play only accepts an .aab for apps created after August 2021.  The
 # bundle reuses the jniLibs the APK packaging just produced, so this only
-# packages the store artifact; it keeps the debug signature and is re-signed
-# with the upload key by the private signing pipeline.
+# packages the store artifact.  It is built unsigned (-Ppm3UnsignedBundle)
+# because the private signing pipeline applies the Play upload key; a bundle
+# that still carried the debug certificate would end up with two certificates.
 if ($Aab -or $Release) {
-  Write-Host "Packaging universal AAB"
+  Write-Host "Packaging universal AAB (unsigned)"
   & (Join-Path $root 'src-tauri/gen/android/gradlew.bat') `
     --project-dir (Join-Path $root 'src-tauri/gen/android') `
     ":app:bundleUniversal$profile" `
+    '-Ppm3UnsignedBundle' `
     '-x' "rustBuildUniversal$profile" `
     --no-daemon
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

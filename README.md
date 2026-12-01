@@ -214,11 +214,12 @@ ProxmarkStudio-0.1.0-ios-arm64.app.zip
 
 The iOS artifact is an unsigned `.app` bundle archive for external signing.
 The Android `.aab` is the Google Play upload artifact: it is built from the same
-Gradle project with all four ABIs and is signed with the debug key like the
-APKs, because this repository has no production keystore. Google Play needs it
-re-signed with the Play upload key on top of that, which the private signing
-repository documents. Only tagged builds publish an `.aab`, since a debug bundle
-has no use.
+Gradle project with all four ABIs and is deliberately left **unsigned** (the
+release build type signs with the debug key, and `-Ppm3UnsignedBundle` turns that
+off for the bundle). The private signing repository signs it with the Play upload
+key before uploading; signing an already debug-signed bundle would leave two
+certificates in it, which Play rejects. Only tagged builds publish an `.aab`,
+since a debug bundle has no use.
 Pushes to `main` publish debug builds to the rolling latest prerelease using the
 newest tag version; pushing a `v*` tag publishes optimized release builds with
 the tag version. Local builds use the fixed version `0.0.1-local`.

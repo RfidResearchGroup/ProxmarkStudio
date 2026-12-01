@@ -335,15 +335,19 @@ jobs:
       # libraries from the APK build are reused through -x rustBuild..., which
       # means this step only packages the bundle.
       #
-      # The bundle is signed with the debug key, exactly like the release APKs
-      # above, because this repository has no production keystore.  The private
-      # signing pipeline re-signs it with the Play upload key before uploading.
+      # -Ppm3UnsignedBundle keeps the debug certificate out of the bundle: the
+      # private signing pipeline signs it with the Play upload key, and a
+      # bundle that already carries the debug certificate would end up with two
+      # certificates (Play rejects that).  The APKs above stay debug-signed.
       - name: Build AAB
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         run: |
           cd src-tauri/gen/android
-          ./gradlew :app:bundleUniversalRelease -x rustBuildUniversalRelease --no-daemon
+          ./gradlew :app:bundleUniversalRelease \
+            -Ppm3UnsignedBundle \
+            -x rustBuildUniversalRelease \
+            --no-daemon
 
       - name: Collect Android artifacts
         shell: bash

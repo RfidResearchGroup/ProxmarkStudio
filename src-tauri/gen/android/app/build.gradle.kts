@@ -41,7 +41,17 @@ android {
             // The CI release artifacts are optimized release builds. Until a
             // production keystore is configured, sign them with the standard
             // Android debug key so they remain installable.
-            signingConfig = signingConfigs.getByName("debug")
+            //
+            // The Play upload bundle is the exception: it is signed with the
+            // upload key by the private release pipeline, and a bundle that
+            // already carries the debug certificate cannot be re-signed by
+            // simply signing it again (Play rejects multiple certificates).
+            // `bundleUniversal*` runs with -Ppm3UnsignedBundle, which leaves
+            // the bundle unsigned; the APKs are unaffected because that
+            // invocation does not build them.
+            signingConfig =
+                if (project.hasProperty("pm3UnsignedBundle")) null
+                else signingConfigs.getByName("debug")
             optimization {
                enable = true
             }
