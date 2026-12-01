@@ -147,6 +147,15 @@ The iOS project is generated on macOS:
 pnpm tauri ios init
 ```
 
+`tauri ios init` writes the Xcode project from cargo-mobile2's template, so its
+`AppIcon.appiconset` starts with the Tauri placeholder icon; the icons in
+`src-tauri/icons/ios` are not copied by `init`. Sync the real icons into the
+generated catalog after init (CI does this before every iOS build):
+
+```bash
+bash scripts/sync-ios-app-icon.sh
+```
+
 Build an **unsigned** device `.app` for external signing:
 
 ```bash
