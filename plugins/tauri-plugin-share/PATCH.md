@@ -17,3 +17,11 @@ The patch in `ios/Sources/SharePlugin.swift`:
 
 Only the iOS implementation changed; Android/desktop paths are untouched.
 Upstream: https://github.com/lindongchen/tauri-plugin-share
+
+## Xcode 27 / iOS 27 SDK
+
+App Store builds now use Xcode 27, which rejects deployment targets below
+iOS 15.0 and only exports Swift `@_cdecl` entry points that are `public`.
+The package therefore declares `swift-tools-version:5.5` with `.iOS(.v15)`,
+and `init_plugin_share` is `public`, matching the current Tauri plugin
+template. The app itself targets the same iOS 15.0 floor.

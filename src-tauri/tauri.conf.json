@@ -50,7 +50,7 @@
       "minSdkVersion": 26
     },
     "iOS": {
-      "minimumSystemVersion": "13.0",
+      "minimumSystemVersion": "15.0",
       "infoPlist": "Info.plist",
       "frameworks": ["CoreBluetooth"]
     }

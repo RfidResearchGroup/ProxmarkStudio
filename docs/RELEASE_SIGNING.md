@@ -47,10 +47,15 @@ do not include an `.aab`.
 Rolling `latest` builds are development builds and are **not** signed
 automatically.
 
-The iOS job runs on `macos-26` and refuses to build with an iOS SDK older than
-26: App Store Connect rejects uploads built with the iOS 18.5 SDK. Re-signing an
-older `.app` cannot fix this, so a release intended for TestFlight must be
-rebuilt from a tag whose build used the iOS 26 SDK.
+The iOS job runs on the `xcode-27` image (macOS 27 with Xcode 27 and the iOS
+27 SDK) and refuses to build with an iOS SDK older than 27, because App Store
+Connect requires the iOS 27 SDK from April 2027 (ITMS-90725). The app targets
+iOS 15.0 (`bundle.iOS.minimumSystemVersion`), the oldest deployment target
+Xcode 27 accepts and the floor App Store Connect enforces from the same date
+(ITMS-90068). The job also inspects the built `.app` and fails if its
+`Info.plist` reports a lower `MinimumOSVersion` or an SDK older than iOS 27.
+Re-signing an older `.app` cannot fix either warning, so a release intended
+for TestFlight must be rebuilt from a tag whose build used the iOS 27 SDK.
 
 ## Configuration
 

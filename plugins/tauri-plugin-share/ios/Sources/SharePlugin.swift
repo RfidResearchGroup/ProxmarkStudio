@@ -202,7 +202,10 @@ class SharePlugin: Plugin {
 	
 }
 
+// Xcode 27's Swift compiles the package with optimisation that hides
+// non-public symbols from the Rust link step, so the entry point must be
+// public.
 @_cdecl("init_plugin_share")
-func initPlugin() -> Plugin {
+public func initPlugin() -> Plugin {
   return SharePlugin()
 }

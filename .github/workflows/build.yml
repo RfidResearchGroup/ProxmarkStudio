@@ -378,11 +378,12 @@ jobs:
 
   ios:
     name: iOS / arm64 (unsigned)
-    # App Store Connect rejects builds made with the iOS 18.5 SDK: Apple now
-    # requires the iOS 26 SDK (Xcode 26). macos-15 only has the older SDK, so
-    # the iOS job must use the macOS 26 image; the check below fails fast if
-    # the image ever falls behind.
-    runs-on: macos-26
+    # App Store Connect requires the iOS 27 SDK from April 2027 (ITMS-90725).
+    # The macos-26 image only ships Xcode 26, so the iOS job runs on the
+    # `xcode-27` image (macOS 27 with Xcode 27.1 and the iOS 27.1 SDK); the
+    # checks below fail fast if the image or the app's deployment target falls
+    # behind.
+    runs-on: xcode-27
     steps:
       - name: Check out
         uses: actions/checkout@v5
@@ -397,8 +398,8 @@ jobs:
           SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
           echo "iOS SDK: $SDK_VERSION"
           major="${SDK_VERSION%%.*}"
-          if [ "$major" -lt 26 ]; then
-            echo "::error::iOS SDK $SDK_VERSION is too old; App Store Connect requires iOS 26 or later."
+          if [ "$major" -lt 27 ]; then
+            echo "::error::iOS SDK $SDK_VERSION is too old; App Store Connect requires iOS 27 or later."
             exit 1
           fi
           echo "major=$major" >> "$GITHUB_OUTPUT"
@@ -480,6 +481,40 @@ jobs:
             --target aarch64 \
             $SIGN_ARG \
             --ci
+
+      # The App Store warnings are about the binary that is signed and
+      # uploaded, not about the configuration, so check the built bundle.
+      - name: Verify App Store requirements
+        shell: bash
+        run: |
+          APP="$(find src-tauri/gen/apple/build -type d -name '*.app' -print -quit)"
+          test -n "$APP"
+          INFO="$APP/Info.plist"
+          MIN_OS="$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$INFO")"
+          SDK_NAME="$(/usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$INFO")"
+          echo "MinimumOSVersion: $MIN_OS"
+          echo "DTSDKName: $SDK_NAME"
+
+          # ITMS-90068: App Store Connect rejects deployment targets below
+          # 15.0 from April 2027, and Xcode 27 cannot build one anyway.
+          if ! awk -v have="$MIN_OS" 'BEGIN { exit !(have + 0 >= 15) }'; then
+            echo "::error::MinimumOSVersion is $MIN_OS; App Store Connect requires iOS 15.0 or later."
+            exit 1
+          fi
+
+          # ITMS-90725: the binary must be linked against the iOS 27 SDK.
+          sdk_major="${SDK_NAME#iphoneos}"
+          sdk_major="${sdk_major%%.*}"
+          case "$sdk_major" in
+            ''|*[!0-9]*)
+              echo "::error::Could not read the SDK version from $INFO."
+              exit 1
+              ;;
+          esac
+          if [ "$sdk_major" -lt 27 ]; then
+            echo "::error::The app was built against $SDK_NAME; App Store Connect requires the iOS 27 SDK or later."
+            exit 1
+          fi
 
       - name: Package .app
         shell: bash

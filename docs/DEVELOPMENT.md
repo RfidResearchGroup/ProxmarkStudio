@@ -29,8 +29,8 @@ _temp/                local toolchain/plugin cache, ignored by git
 - Windows x86: MSYS2 MINGW32 target packages in addition to UCRT64 host tools
 - Linux: GTK/WebKitGTK development packages required by Tauri
 - Android: JDK 17, Android SDK, NDK r27+
-- iOS: macOS with Xcode; no Apple signing identity is required for the
-  unsigned CI artifact
+- iOS: macOS with Xcode 27+ (iOS 27 SDK); no Apple signing identity is
+  required for the unsigned CI artifact
 
 The embedded client is GPLv3 and builds with the GNU ABI on Windows. MSVC is
 not supported and fails with an explicit message from the plugin.
@@ -146,6 +146,12 @@ are provided by `tauri-plugin-blec`; sharing uses the checked-in
 
 ## iOS
 
+The iOS app targets iOS 15.0 (`bundle.iOS.minimumSystemVersion`): Xcode 27
+refuses to build for anything older, and App Store Connect requires 15.0 from
+April 2027 (ITMS-90068). CI compiles with the iOS 27 SDK and rejects an `.app`
+whose `Info.plist` reports a lower `MinimumOSVersion` or a pre-27 `DTSDKName`
+(ITMS-90725).
+
 The iOS project is generated on macOS:
 
 ```bash
@@ -246,7 +252,7 @@ packages:
 | Linux x64 | `ubuntu-22.04` | AppImage + Debian package |
 | Android universal | `ubuntu-latest` | APK containing arm64-v8a, armeabi-v7a, x86 and x86_64 |
 | Android arm64 | `ubuntu-latest` | smaller arm64-v8a-only APK |
-| iOS arm64 | `macos-15` | unsigned `.app` ZIP |
+| iOS arm64 | `xcode-27` | unsigned `.app` ZIP |
 
 The workflow runs on every push to `main`, pull requests, and manual dispatch.
 Successful `main` builds update the rolling **Latest development build**
