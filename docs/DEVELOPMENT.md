@@ -119,9 +119,12 @@ powershell -ExecutionPolicy Bypass -File scripts/tauri-android.ps1 -Debug -Apk
 
 `scripts/tauri-android.ps1` builds `aarch64`, `armv7`, `i686` and `x86_64`, then
 repackages the universal APK so all four `libproxmark_studio_lib.so` variants are
-included. If the NDK is under `_temp/android-ndk/android-ndk-r27c`, the script
-finds it automatically; otherwise set `NDK_HOME` to an r27+ installation. The
-script also discovers the Android SDK and a JDK 17+ from the standard locations.
+included. Release builds (and `-Aab`) also package the universal Android App
+Bundle under `src-tauri/gen/android/app/build/outputs/bundle/universal<Profile>/`;
+that is the Google Play upload artifact, and CI builds it only for `v*` tags.
+If the NDK is under `_temp/android-ndk/android-ndk-r27c`, the script finds it
+automatically; otherwise set `NDK_HOME` to an r27+ installation. The script also
+discovers the Android SDK and a JDK 17+ from the standard locations.
 
 Android x86/x86_64 link the NDK compiler-rt builtins so clang's
 `__builtin_cpu_supports`/`__builtin_cpu_init` CPU dispatch keeps working.
@@ -304,6 +307,7 @@ ProxmarkStudio-0.1.0-windows-x86-portable.zip
 ProxmarkStudio-0.1.0-linux-x64.AppImage
 ProxmarkStudio-0.1.0-macos-arm64.dmg
 ProxmarkStudio-0.1.0-android-universal.apk
+ProxmarkStudio-0.1.0-android-universal.aab
 ProxmarkStudio-0.1.0-android-arm64.apk
 ProxmarkStudio-0.1.0-ios-arm64.app.zip
 ```

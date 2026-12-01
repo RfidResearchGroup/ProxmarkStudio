@@ -207,11 +207,18 @@ ProxmarkStudio-0.1.0-windows-x86-portable.zip
 ProxmarkStudio-0.1.0-linux-x64.AppImage
 ProxmarkStudio-0.1.0-macos-arm64.dmg
 ProxmarkStudio-0.1.0-android-universal.apk
+ProxmarkStudio-0.1.0-android-universal.aab
 ProxmarkStudio-0.1.0-android-arm64.apk
 ProxmarkStudio-0.1.0-ios-arm64.app.zip
 ```
 
 The iOS artifact is an unsigned `.app` bundle archive for external signing.
+The Android `.aab` is the Google Play upload artifact: it is built from the same
+Gradle project with all four ABIs and is signed with the debug key like the
+APKs, because this repository has no production keystore. Google Play needs it
+re-signed with the Play upload key on top of that, which the private signing
+repository documents. Only tagged builds publish an `.aab`, since a debug bundle
+has no use.
 Pushes to `main` publish debug builds to the rolling latest prerelease using the
 newest tag version; pushing a `v*` tag publishes optimized release builds with
 the tag version. Local builds use the fixed version `0.0.1-local`.

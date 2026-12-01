@@ -329,7 +329,23 @@ jobs:
           cd src-tauri/gen/android
           ./gradlew ":app:$PACKAGE_TASK" -x "$RUST_TASK" --no-daemon
 
-      - name: Collect APK
+      # Google Play only accepts an .aab for applications created after August
+      # 2021, so tagged builds also produce an Android App Bundle.  It is a
+      # store artifact, so branch builds keep producing APKs only; the Rust
+      # libraries from the APK build are reused through -x rustBuild..., which
+      # means this step only packages the bundle.
+      #
+      # The bundle is signed with the debug key, exactly like the release APKs
+      # above, because this repository has no production keystore.  The private
+      # signing pipeline re-signs it with the Play upload key before uploading.
+      - name: Build AAB
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          cd src-tauri/gen/android
+          ./gradlew :app:bundleUniversalRelease -x rustBuildUniversalRelease --no-daemon
+
+      - name: Collect Android artifacts
         shell: bash
         run: |
           PROFILE=debug
@@ -339,14 +355,20 @@ jobs:
           test -f "$APK"
           test -f artifacts/ProxmarkStudio-android-arm64.apk
           cp "$APK" artifacts/ProxmarkStudio-android-universal.apk
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            AAB="src-tauri/gen/android/app/build/outputs/bundle/universalRelease/app-universal-release.aab"
+            test -f "$AAB"
+            cp "$AAB" artifacts/ProxmarkStudio-android-universal.aab
+          fi
 
-      - name: Upload APK
+      - name: Upload Android artifacts
         uses: actions/upload-artifact@v6
         with:
           name: ProxmarkStudio-android-universal
           path: |
             artifacts/ProxmarkStudio-android-universal.apk
             artifacts/ProxmarkStudio-android-arm64.apk
+            artifacts/ProxmarkStudio-android-universal.aab
           if-no-files-found: error
           retention-days: 14
 
@@ -511,6 +533,7 @@ jobs:
               *macos*arm64*.dmg) out="ProxmarkStudio-${VERSION}-macos-arm64.dmg" ;;
               *.AppImage) out="ProxmarkStudio-${VERSION}-linux-x64.AppImage" ;;
               *.deb) out="ProxmarkStudio-${VERSION}-linux-x64.deb" ;;
+              *android*universal*.aab) out="ProxmarkStudio-${VERSION}-android-universal.aab" ;;
               *android*universal*.apk) out="ProxmarkStudio-${VERSION}-android-universal.apk" ;;
               *android*arm64*.apk) out="ProxmarkStudio-${VERSION}-android-arm64.apk" ;;
               *ios*arm64*.zip) out="ProxmarkStudio-${VERSION}-ios-arm64.app.zip" ;;

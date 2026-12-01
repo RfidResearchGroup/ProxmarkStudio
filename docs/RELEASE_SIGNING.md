@@ -37,6 +37,13 @@ keeps only the unsigned build outputs.
 4. The private workflow records the result (with a link to the private release)
    on the trigger issue.
 
+Tagged builds also publish `ProxmarkStudio-<version>-android-universal.aab`
+(Google Play upload bundle, all four ABIs).  It is built and signed with the
+debug key exactly like the APKs, so it still needs the Play **upload key**
+signature before Google Play accepts it; the private repository documents that
+step in `docs/playstore-upload.md`.  Rolling `latest` builds do not include an
+`.aab`.
+
 Rolling `latest` builds are development builds and are **not** signed
 automatically.
 

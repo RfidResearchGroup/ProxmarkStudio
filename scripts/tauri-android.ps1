@@ -2,6 +2,8 @@ param(
   [switch]$Debug,
   [switch]$Release,
   [switch]$Apk,
+  # Also package the Play upload bundle.  Release builds always produce it.
+  [switch]$Aab,
   [string[]]$Targets = @('aarch64', 'armv7', 'i686', 'x86_64')
 )
 
@@ -108,4 +110,20 @@ Write-Host "Packaging universal APK with: $($Targets -join ', ')"
   ":app:packageUniversal$profile" `
   '-x' "rustBuildUniversal$profile" `
   --no-daemon
-exit $LASTEXITCODE
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+# Google Play only accepts an .aab for apps created after August 2021.  The
+# bundle reuses the jniLibs the APK packaging just produced, so this only
+# packages the store artifact; it keeps the debug signature and is re-signed
+# with the upload key by the private signing pipeline.
+if ($Aab -or $Release) {
+  Write-Host "Packaging universal AAB"
+  & (Join-Path $root 'src-tauri/gen/android/gradlew.bat') `
+    --project-dir (Join-Path $root 'src-tauri/gen/android') `
+    ":app:bundleUniversal$profile" `
+    '-x' "rustBuildUniversal$profile" `
+    --no-daemon
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  Write-Host "Universal AAB: src-tauri/gen/android/app/build/outputs/bundle/universal$profile/app-universal-$($profile.ToLower()).aab"
+}
+exit 0
