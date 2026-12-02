@@ -300,6 +300,18 @@ jobs:
       - name: Build APK
         shell: bash
         run: |
+          # Maven Central rate-limits the Gradle plugin downloads buildSrc
+          # needs (HTTP 429) and failed two Android jobs in a row, so each
+          # build is retried instead of waiting for a manual rerun.
+          retry() {
+            local attempt
+            for attempt in 1 2 3; do
+              if "$@"; then return 0; fi
+              if [ "$attempt" -eq 3 ]; then return 1; fi
+              echo "::warning::attempt $attempt failed; retrying in 60s"
+              sleep 60
+            done
+          }
           PROFILE=debug
           MODE=--debug
           PACKAGE_TASK=packageUniversalDebug
@@ -314,7 +326,7 @@ jobs:
           VERSION="$(node scripts/version.mjs --ci)"
           CONFIG="{\"version\":\"$VERSION\"}"
           for target in aarch64 armv7 i686 x86_64; do
-            pnpm tauri android build \
+            retry pnpm tauri android build \
               $MODE \
               --apk \
               --config "$CONFIG" \
@@ -327,7 +339,7 @@ jobs:
             fi
           done
           cd src-tauri/gen/android
-          ./gradlew ":app:$PACKAGE_TASK" -x "$RUST_TASK" --no-daemon
+          retry ./gradlew ":app:$PACKAGE_TASK" -x "$RUST_TASK" --no-daemon
 
       # Google Play only accepts an .aab for applications created after August
       # 2021, so tagged builds also produce an Android App Bundle.  It is a
@@ -343,8 +355,19 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         run: |
+          # Same retry as the APK step: the bundle task resolves the same
+          # Gradle plugins and can hit the same Maven Central throttling.
+          retry() {
+            local attempt
+            for attempt in 1 2 3; do
+              if "$@"; then return 0; fi
+              if [ "$attempt" -eq 3 ]; then return 1; fi
+              echo "::warning::attempt $attempt failed; retrying in 60s"
+              sleep 60
+            done
+          }
           cd src-tauri/gen/android
-          ./gradlew :app:bundleUniversalRelease \
+          retry ./gradlew :app:bundleUniversalRelease \
             -Ppm3UnsignedBundle \
             -x rustBuildUniversalRelease \
             --no-daemon
