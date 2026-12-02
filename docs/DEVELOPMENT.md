@@ -140,7 +140,8 @@ dialog.
 The generated Android project lives in
 [`src-tauri/gen/android`](../src-tauri/gen/android) and is committed because the
 manifest carries the share `FileProvider` and the resource paths used by the
-app. It uses `compileSdk = 36` and `minSdk = 26`. Android BLE runtime permissions
+app. It uses `compileSdk = 36`, `targetSdk = 36` (Google Play requires API 36
+for new apps and updates since 2026-08-31) and `minSdk = 26`. Android BLE runtime permissions
 are provided by `tauri-plugin-blec`; sharing uses the checked-in
 `${applicationId}.fileprovider` provider.
 
