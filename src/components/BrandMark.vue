@@ -1,32 +1,34 @@
 <script setup lang="ts">
-defineProps<{
+import { computed } from 'vue'
+
+// public/brand-icon.png is a 256px export of assets/app-icon.png, kept in sync
+// with the launcher icon so the in-app mark matches the store listing.
+
+const props = defineProps<{
   size?: number
 }>()
+
+const dimension = computed(() => props.size ?? 34)
 </script>
 
 <template>
-  <svg
-    :width="size ?? 34"
-    :height="size ?? 34"
-    viewBox="0 0 40 40"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
+  <img
+    class="brand-mark"
+    src="/brand-icon.png"
+    :width="dimension"
+    :height="dimension"
+    :style="{ width: `${dimension}px`, height: `${dimension}px` }"
+    alt=""
     aria-hidden="true"
-  >
-    <rect x="0.5" y="0.5" width="39" height="39" rx="10" fill="var(--accent)" />
-    <rect
-      x="0.5"
-      y="0.5"
-      width="39"
-      height="39"
-      rx="10"
-      stroke="currentColor"
-      stroke-opacity="0.16"
-    />
-    <path
-      d="M11.5 12.2h9.2c4.2 0 7.1 2.6 7.1 6.4 0 3.9-2.9 6.5-7.1 6.5h-4.3v4.2h-4.9V12.2Zm4.9 3.9v5.2h4c1.8 0 2.9-1 2.9-2.7 0-1.6-1.1-2.5-2.9-2.5h-4Z"
-      fill="var(--accent-contrast)"
-      fill-opacity="0.95"
-    />
-  </svg>
+    draggable="false"
+  />
 </template>
+
+<style scoped>
+.brand-mark {
+  display: block;
+  flex: none;
+  border-radius: 23%;
+  user-select: none;
+}
+</style>
