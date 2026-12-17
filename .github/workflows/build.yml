@@ -66,7 +66,6 @@ jobs:
               mingw-w64-ucrt-x86_64-pkgconf
               mingw-w64-i686-bzip2
               mingw-w64-i686-gcc
-              mingw-w64-i686-lz4
               mingw-w64-i686-zlib
               make
               tar
@@ -167,6 +166,14 @@ jobs:
           "${{ steps.msys2.outputs['msys2-location'] }}\${{ matrix.target_bin }}" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
           "${{ steps.msys2.outputs['msys2-location'] }}\${{ matrix.host_bin }}" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
           "${{ steps.msys2.outputs['msys2-location'] }}\usr\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      # MSYS2's mingw32 repository no longer ships mingw-w64-i686-lz4. Build
+      # the pinned upstream release with the i686 gcc we just installed so the
+      # Proxmark3 client still links against a native static LZ4 library.
+      - name: Build lz4 for Windows x86
+        if: matrix.name == 'windows-x86'
+        shell: pwsh
+        run: ./scripts/build-windows-x86-lz4.ps1 -Msys2Root "${{ steps.msys2.outputs['msys2-location'] }}"
 
       - name: Set up Proxmark3 plugin (Windows)
         if: runner.os == 'Windows'

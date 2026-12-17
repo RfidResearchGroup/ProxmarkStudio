@@ -88,12 +88,20 @@ rustup target add i686-pc-windows-gnu
 $env:PATH = 'C:\msys64\ucrt64\bin;C:\msys64\mingw32\bin;C:\msys64\usr\bin;' + $env:PATH
 $env:PM3X_MINGW_BIN = 'C:\msys64\mingw32\bin'
 
+# MSYS2 no longer publishes mingw-w64-i686-lz4; build the pinned upstream
+# static library and headers with the i686 toolchain.
+powershell -ExecutionPolicy Bypass -File scripts/build-windows-x86-lz4.ps1 -Msys2Root C:\msys64
+
 pnpm tauri build --target i686-pc-windows-gnu --bundles nsis
 ```
 
 `.cargo/config.toml` uses `gcc` for the x64 host and explicitly selects
 `i686-w64-mingw32-gcc` for the x86 target. The plugin's MQTT compatibility patch
 avoids redefining `ssize_t` on MinGW.
+
+The CI job for Windows x86 runs the same lz4 helper after setting up MSYS2;
+the helper downloads lz4 1.11.1, verifies its SHA-256, and installs
+`liblz4.a` plus headers into the MSYS2 `mingw32` prefix.
 
 The Windows release links bzip2, lz4, zlib and winpthread statically, so the
 produced `.exe` runs without MSYS2 installed.
