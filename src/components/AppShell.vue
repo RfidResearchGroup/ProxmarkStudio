@@ -106,12 +106,24 @@ const isHome = computed(() => route.name === 'home')
    * The Home page fills the space between the fixed header and tab bar.
    * Its desktop height (100dvh - 38px) assumes no mobile chrome, which made
    * the page overflow and pushed/clipped the connect area in iPad portrait.
+   * Give the shell an exact viewport height so the home panel can shrink and
+   * scroll its device list instead of growing past the bottom of the screen.
    */
+  .shell--mobile.shell--home .shell__main {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
   .shell--mobile.shell--home .shell__content {
     display: flex;
     flex-direction: column;
     min-height: 0;
     padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+    overflow: hidden;
   }
 
   .shell--mobile.shell--home .home {

@@ -576,110 +576,112 @@ onUnmounted(() => {
         </button>
       </header>
 
-      <div v-if="connection.status === 'error' && connection.lastError" class="error-banner">
-        <Info :size="14" />
-        <span>{{ connection.lastError }}</span>
-        <button class="error-banner__close" @click="connection.clearError()">
-          <X :size="13" />
-        </button>
-      </div>
-
-      <div v-if="unifiedDevices.length" class="device-list">
-        <button
-          v-for="device in unifiedDevices"
-          :key="device.id"
-          class="device-option"
-          :class="{ 'device-option--selected': selectedId === device.id }"
-          @click="selectDevice(device)"
-        >
-          <span class="device-option__icon">
-            <Usb v-if="device.kind === 'usb'" :size="15" />
-            <Bluetooth v-else-if="device.kind === 'spp'" :size="15" />
-            <Radio v-else :size="15" />
-          </span>
-          <span class="device-option__main">
-            <strong>
-              {{ device.name }}
-              <span class="device-kind">{{ kindLabel(device.kind) }}</span>
-            </strong>
-            <span class="mono">{{ device.detail }}</span>
-          </span>
-          <span class="device-option__meta">
-            <span v-if="device.kind === 'ble' && device.ble" class="signal" :title="device.meta">
-              <i
-                v-for="bar in 4"
-                :key="bar"
-                class="signal__bar"
-                :class="{ 'signal__bar--on': bar <= signalBars(device.ble.rssi) }"
-                :style="{ height: `${4 + bar * 2}px` }"
-              />
-            </span>
-            <span v-if="device.meta" class="device-option__meta-text mono">{{ device.meta }}</span>
-          </span>
-          <span
-            class="device-option__check"
-            :class="{ 'device-option__check--on': selectedId === device.id }"
-          >
-            <Check :size="11" />
-          </span>
-        </button>
-      </div>
-      <div v-else class="mini-empty">
-        <Cable :size="18" />
-        <div>
-          <strong>{{ settings.t('home.noDevices') }}</strong>
-          <p>{{ noDevicesHint }}</p>
+      <div class="connect-panel__body">
+        <div v-if="connection.status === 'error' && connection.lastError" class="error-banner">
+          <Info :size="14" />
+          <span>{{ connection.lastError }}</span>
+          <button class="error-banner__close" @click="connection.clearError()">
+            <X :size="13" />
+          </button>
         </div>
-      </div>
 
-      <div class="tcp-card">
-        <button class="advanced__toggle" type="button" @click="tcpModalOpen = true">
-          <Wifi :size="13" />
-          <span>{{ settings.t('home.tcpTitle') }}</span>
-          <span class="tcp-card__summary mono">
-            {{ tcpSummary || settings.t('home.tcpNotConfigured') }}
-          </span>
-          <SlidersHorizontal :size="13" class="tcp-card__edit" />
-        </button>
-      </div>
+        <div v-if="unifiedDevices.length" class="device-list">
+          <button
+            v-for="device in unifiedDevices"
+            :key="device.id"
+            class="device-option"
+            :class="{ 'device-option--selected': selectedId === device.id }"
+            @click="selectDevice(device)"
+          >
+            <span class="device-option__icon">
+              <Usb v-if="device.kind === 'usb'" :size="15" />
+              <Bluetooth v-else-if="device.kind === 'spp'" :size="15" />
+              <Radio v-else :size="15" />
+            </span>
+            <span class="device-option__main">
+              <strong>
+                {{ device.name }}
+                <span class="device-kind">{{ kindLabel(device.kind) }}</span>
+              </strong>
+              <span class="mono">{{ device.detail }}</span>
+            </span>
+            <span class="device-option__meta">
+              <span v-if="device.kind === 'ble' && device.ble" class="signal" :title="device.meta">
+                <i
+                  v-for="bar in 4"
+                  :key="bar"
+                  class="signal__bar"
+                  :class="{ 'signal__bar--on': bar <= signalBars(device.ble.rssi) }"
+                  :style="{ height: `${4 + bar * 2}px` }"
+                />
+              </span>
+              <span v-if="device.meta" class="device-option__meta-text mono">{{ device.meta }}</span>
+            </span>
+            <span
+              class="device-option__check"
+              :class="{ 'device-option__check--on': selectedId === device.id }"
+            >
+              <Check :size="11" />
+            </span>
+          </button>
+        </div>
+        <div v-else class="mini-empty">
+          <Cable :size="18" />
+          <div>
+            <strong>{{ settings.t('home.noDevices') }}</strong>
+            <p>{{ noDevicesHint }}</p>
+          </div>
+        </div>
 
-      <div v-if="capabilities.ble" class="advanced">
-        <button class="advanced__toggle" @click="advancedOpen = !advancedOpen">
-          <SlidersHorizontal :size="13" />
-          <span>{{ settings.t('home.bleAdvanced') }}</span>
-          <ChevronDown :size="13" :class="{ rotated: advancedOpen }" />
-        </button>
-        <div v-if="advancedOpen" class="advanced__body">
-          <div class="setting-line">
-            <div>
-              <strong>{{ settings.t('home.bleAuto') }}</strong>
-              <span>{{ settings.t('home.bleBridgeNote') }}</span>
+        <div class="tcp-card">
+          <button class="advanced__toggle" type="button" @click="tcpModalOpen = true">
+            <Wifi :size="13" />
+            <span>{{ settings.t('home.tcpTitle') }}</span>
+            <span class="tcp-card__summary mono">
+              {{ tcpSummary || settings.t('home.tcpNotConfigured') }}
+            </span>
+            <SlidersHorizontal :size="13" class="tcp-card__edit" />
+          </button>
+        </div>
+
+        <div v-if="capabilities.ble" class="advanced">
+          <button class="advanced__toggle" @click="advancedOpen = !advancedOpen">
+            <SlidersHorizontal :size="13" />
+            <span>{{ settings.t('home.bleAdvanced') }}</span>
+            <ChevronDown :size="13" :class="{ rotated: advancedOpen }" />
+          </button>
+          <div v-if="advancedOpen" class="advanced__body">
+            <div class="setting-line">
+              <div>
+                <strong>{{ settings.t('home.bleAuto') }}</strong>
+                <span>{{ settings.t('home.bleBridgeNote') }}</span>
+              </div>
+              <button
+                class="switch"
+                :class="{ 'switch--on': useCustomUart }"
+                role="switch"
+                :aria-checked="useCustomUart"
+                @click="useCustomUart = !useCustomUart"
+              />
             </div>
-            <button
-              class="switch"
-              :class="{ 'switch--on': useCustomUart }"
-              role="switch"
-              :aria-checked="useCustomUart"
-              @click="useCustomUart = !useCustomUart"
-            />
-          </div>
-          <div v-if="useCustomUart" class="uuid-grid">
-            <label class="field">
-              <span class="field-label">{{ settings.t('home.bleService') }}</span>
-              <input v-model="uart.service" class="input input--mono" spellcheck="false" />
-            </label>
-            <label class="field">
-              <span class="field-label">{{ settings.t('home.bleRx') }}</span>
-              <input v-model="uart.write" class="input input--mono" spellcheck="false" />
-            </label>
-            <label class="field">
-              <span class="field-label">{{ settings.t('home.bleTx') }}</span>
-              <input v-model="uart.notify" class="input input--mono" spellcheck="false" />
-            </label>
-          </div>
-          <div class="bridge-note mono">
-            <Radio :size="11" />
-            {{ bluetoothState }} · {{ settings.t('home.bleBridge') }}
+            <div v-if="useCustomUart" class="uuid-grid">
+              <label class="field">
+                <span class="field-label">{{ settings.t('home.bleService') }}</span>
+                <input v-model="uart.service" class="input input--mono" spellcheck="false" />
+              </label>
+              <label class="field">
+                <span class="field-label">{{ settings.t('home.bleRx') }}</span>
+                <input v-model="uart.write" class="input input--mono" spellcheck="false" />
+              </label>
+              <label class="field">
+                <span class="field-label">{{ settings.t('home.bleTx') }}</span>
+                <input v-model="uart.notify" class="input input--mono" spellcheck="false" />
+              </label>
+            </div>
+            <div class="bridge-note mono">
+              <Radio :size="11" />
+              {{ bluetoothState }} · {{ settings.t('home.bleBridge') }}
+            </div>
           </div>
         </div>
       </div>
@@ -1495,6 +1497,103 @@ onUnmounted(() => {
 
   .uuid-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * Mobile shell layout: the connect panel has to share the viewport with the
+ * fixed header and tab bar. Let the panel shrink to the space that is left
+ * and scroll the device list inside it, so a long scan result can never push
+ * the footer (Flash firmware / Connect) below the visible area.
+ */
+@media (max-width: 860px) {
+  .home {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: 12px;
+  }
+
+  .home > .page-head {
+    flex: none;
+  }
+
+  .connect-panel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .connect-panel__head,
+  .connect-panel__foot {
+    flex: none;
+  }
+
+  .connect-panel__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .connect-panel__body > .error-banner,
+  .connect-panel__body > .tcp-card,
+  .connect-panel__body > .advanced,
+  .connect-panel__body > .mini-empty {
+    flex: none;
+  }
+
+  .connect-panel__body > .device-list {
+    flex: 1 1 0;
+    min-height: 120px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+}
+
+/* Landscape phones have little vertical room: drop the page heading and the
+   explanatory note, keep the action row compact and let the list keep a
+   usable minimum height instead of pushing the footer out of the panel. */
+@media (max-width: 860px) and (max-height: 520px) {
+  .home {
+    padding-top: 10px;
+    padding-bottom: 8px;
+  }
+
+  .home > .page-head {
+    display: none;
+  }
+
+  .connect-panel__head {
+    padding: 8px 16px;
+  }
+
+  .connect-panel__hint {
+    display: none;
+  }
+
+  .connect-panel__foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 8px 16px;
+  }
+
+  .connect-panel__note {
+    display: none;
+  }
+
+  .connect-panel__body > .device-list {
+    min-height: 48px;
   }
 }
 </style>
