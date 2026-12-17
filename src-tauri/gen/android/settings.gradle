@@ -1,3 +1,15 @@
+pluginManagement {
+    repositories {
+        google()
+        // GitHub-hosted runners share IPs with Maven Central and can be rate
+        // limited (HTTP 429). Prefer Google's Maven Central mirror and keep
+        // the official repositories as fallbacks.
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
 include ':app'
 
 apply from: 'tauri.settings.gradle'

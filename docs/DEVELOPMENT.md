@@ -154,6 +154,12 @@ exposes paired-classic Bluetooth devices over RFCOMM SPP the same way. The
 plugin requests USB access on first use; Android shows its standard permission
 dialog.
 
+The Gradle build scripts prefer Google's Maven Central mirror before the
+official repositories. GitHub-hosted runners share IPs that Maven Central rate
+limits with HTTP 429; `settings.gradle`, `buildSrc/settings.gradle.kts` and the
+repository blocks cover both the main build and `buildSrc`. CI also caches the
+Gradle dependency cache between runs.
+
 The generated Android project lives in
 [`src-tauri/gen/android`](../src-tauri/gen/android) and is committed because the
 manifest carries the share `FileProvider` and the resource paths used by the

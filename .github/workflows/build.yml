@@ -262,6 +262,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          # Keep the Gradle dependency cache between runs; Maven Central
+          # aggressively rate-limits shared GitHub-hosted runner IPs.
+          cache: gradle
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
