@@ -10,9 +10,9 @@ Set-Location $root
 if (-not (Test-Path 'node_modules')) {
   throw 'Frontend dependencies are missing. Run `pnpm install` first.'
 }
-if (-not (Test-Path '_temp/plugin-crate/tauri-plugin-proxmark3-0.2.4/Cargo.toml')) {
-  & (Join-Path $PSScriptRoot 'setup-plugin.ps1')
-}
+# Always run the idempotent setup: besides downloading a missing plugin it
+# sanitizes the extracted Proxmark3 smartcard table for existing caches too.
+& (Join-Path $PSScriptRoot 'setup-plugin.ps1')
 
 $msysCandidates = @(
   $env:PM3X_MINGW_BIN,

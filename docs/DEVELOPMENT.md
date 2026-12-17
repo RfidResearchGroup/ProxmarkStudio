@@ -48,7 +48,16 @@ bash scripts/setup-plugin.sh                                        # Linux/macO
 
 The plugin is not committed. `scripts/setup-plugin.*` pins the release URL and
 SHA-256, so the source tree stays small and reproducible. The current pin is
-`tauri-plugin-proxmark3` 0.2.8.
+`tauri-plugin-proxmark3` 0.2.9.
+
+The plugin's own `build.rs` removes only the URLs that link to services in a
+U.S.-embargoed territory (`ezpay.ir`, `mci.ir` and `irancell.ir`) from four
+upstream smartcard ATR descriptions. Every record stays in the table. It
+rewrites only `proxmark3/client/src/atrs.h` before compiling the client and
+restores the submodule file afterwards, so the app needs no extra sanitizing
+step as long as it uses plugin 0.2.9 or newer.
+`node scripts/check-prohibited-links.mjs <app-bundle>` verifies a built artifact
+and the iOS CI job runs the same check.
 
 ## Windows
 

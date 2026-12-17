@@ -539,6 +539,12 @@ jobs:
             exit 1
           fi
 
+          # App Store review rejects binaries carrying links to services in
+          # U.S.-embargoed territories. The Proxmark3 plugin's build.rs strips
+          # the affected smartcard ATR rows before compilation; make sure no
+          # listed host survived into the signed bundle.
+          node scripts/check-prohibited-links.mjs "$APP"
+
       - name: Package .app
         shell: bash
         run: |
@@ -662,4 +668,3 @@ jobs:
     with:
       tag: ${{ github.ref_name }}
     secrets: inherit
-
