@@ -289,6 +289,8 @@ class TransportPlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     private fun isLikelySpp(device: android.bluetooth.BluetoothDevice): Boolean {
+        // An LE-only device (e.g. the PM5 BWM) has no RFCOMM; SPP would fail.
+        if (device.type == BluetoothDevice.DEVICE_TYPE_LE) return false
         val major = device.bluetoothClass?.majorDeviceClass ?: return true
         return major != BluetoothClass.Device.Major.AUDIO_VIDEO &&
             major != BluetoothClass.Device.Major.PERIPHERAL &&
@@ -306,14 +308,21 @@ class TransportPlugin(private val activity: Activity) : Plugin(activity) {
                 return invoke.reject("Bluetooth is disabled")
             }
             val devices = JSArray()
+            // Bonded LE-only devices, offered as BLE: android keeps a link to
+            // some of them (battery service), so they stop advertising.
+            val bondedLe = JSArray()
             for (device in adapter.bondedDevices) {
-                if (!isLikelySpp(device)) continue
                 val item = JSObject()
                 item.put("address", device.address)
                 item.put("name", device.name ?: device.address)
+                if (device.type == BluetoothDevice.DEVICE_TYPE_LE) {
+                    bondedLe.put(item)
+                    continue
+                }
+                if (!isLikelySpp(device)) continue
                 devices.put(item)
             }
-            invoke.resolve(JSObject().put("devices", devices))
+            invoke.resolve(JSObject().put("devices", devices).put("bondedLe", bondedLe))
         } catch (error: Exception) {
             invoke.reject(error.message ?: "Failed to list paired Bluetooth devices")
         }

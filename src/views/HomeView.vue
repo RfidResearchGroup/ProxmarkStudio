@@ -26,7 +26,14 @@ import { useSettingsStore } from '@/stores/settings'
 import { useConnectionStore } from '@/stores/connection'
 import { usePlatformStore } from '@/stores/platform'
 import { useToastStore } from '@/stores/toast'
-import { openExternal, isAndroid, scanSppDevices, type SerialPortInfo } from '@/services/backend'
+import {
+  openExternal,
+  isAndroid,
+  listBondedBleDevices,
+  scanSppDevices,
+  type BondedBleDevice,
+  type SerialPortInfo,
+} from '@/services/backend'
 import {
   ensureBluetoothPermissions,
   getBluetoothState,
@@ -66,6 +73,7 @@ const toast = useToastStore()
 const selectedId = ref('')
 const bleDevices = ref<BleDeviceEntry[]>([])
 const discoveredSpp = ref<SerialPortInfo[]>([])
+const bondedBle = ref<BondedBleDevice[]>([])
 const scanning = ref(false)
 const scanned = ref(false)
 const refreshing = ref(false)
@@ -157,6 +165,24 @@ const unifiedDevices = computed<UnifiedDevice[]>(() => {
     }
   }
   if (capabilities.value.ble) {
+    for (const bonded of bondedBle.value) {
+      if (bleDevices.value.some((device) => device.address === bonded.address)) continue
+      devices.push({
+        id: `ble:${bonded.address}`,
+        kind: 'ble',
+        name: bonded.name,
+        detail: bonded.address,
+        meta: settings.t('home.paired'),
+        ble: {
+          address: bonded.address,
+          name: bonded.name,
+          rssi: 0,
+          isConnected: false,
+          isBonded: true,
+          lastSeen: now.value,
+        },
+      })
+    }
     for (const device of bleDevices.value) {
       const age = Math.max(0, Math.floor((now.value - device.lastSeen) / 1000))
       devices.push({
@@ -388,6 +414,9 @@ async function scanDevices() {
   try {
     if (isAndroid) await ensureBluetoothPermissions().catch(() => {})
     await connection.refreshPorts()
+    if (isAndroid && capabilities.value.ble) {
+      bondedBle.value = await listBondedBleDevices().catch(() => [])
+    }
     syncSelection()
   } finally {
     refreshing.value = false
@@ -506,6 +535,9 @@ onMounted(async () => {
   await platform.init()
   if (isAndroid) await ensureBluetoothPermissions().catch(() => {})
   if (capabilities.value.usbSerial || capabilities.value.spp) await connection.refreshPorts()
+  if (isAndroid && capabilities.value.ble) {
+    bondedBle.value = await listBondedBleDevices().catch(() => [])
+  }
   syncSelection()
   clockTimer = window.setInterval(() => {
     now.value = Date.now()

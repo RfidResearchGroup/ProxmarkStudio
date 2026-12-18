@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@mnlphlp/plugin-blec':
-        specifier: ^0.18.0
-        version: 0.18.0
+        specifier: ^0.20.0
+        version: 0.20.0
       '@tauri-apps/api':
         specifier: ^2.2.0
         version: 2.12.4
@@ -230,8 +230,8 @@ packages:
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
-  '@mnlphlp/plugin-blec@0.18.0':
-    resolution: {integrity: sha512-qa7byjUwcM78Nv60q+eI6YEOUiNlBki7+MKmFspE61Pt9K8WvFCm7fOpovD7f1T0rhOJ/3reL7Am3z/aUJZZOg==}
+  '@mnlphlp/plugin-blec@0.20.0':
+    resolution: {integrity: sha512-ZWLaL8JSOS2/JLd7dhz3D6dpfG9ZVYaiYBph1qQeDXkHfa1BHXMenEg9TSBCOyiU7sOBDbzcXgom1ahy+AgbKQ==}
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     resolution: {integrity: sha512-oTXEIha4SsuXdTA4Iyskj0kpdx2yVXdhd75c2v3xGrHFfVMsbhTPZU/nMPL4sWKo4pBHm3aucLaqGlF696dTyQ==}
@@ -808,7 +808,7 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
-  '@mnlphlp/plugin-blec@0.18.0':
+  '@mnlphlp/plugin-blec@0.20.0':
     dependencies:
       '@tauri-apps/api': 2.12.4
 
