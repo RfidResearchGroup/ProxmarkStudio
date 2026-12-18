@@ -340,6 +340,21 @@ export async function listSerialPorts(): Promise<SerialPortInfo[]> {
   return invoke<SerialPortInfo[]>('list_serial_ports')
 }
 
+export interface BondedBleDevice {
+  address: string
+  name: string
+}
+
+/**
+ * Bonded LE-only devices. Android keeps a link to some of them (battery
+ * service), so they stop advertising and a BLE scan never reports them.
+ */
+export async function listBondedBleDevices(): Promise<BondedBleDevice[]> {
+  if (!isAndroid) return []
+  const result = await invoke<{ bondedLe?: BondedBleDevice[] }>('plugin:transport|list_spp')
+  return result.bondedLe ?? []
+}
+
 export interface SppScanDevice {
   address: string
   name: string
